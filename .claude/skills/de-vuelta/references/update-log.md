@@ -496,3 +496,24 @@ falla por red, es eso (en Vercel no pasa).
   borde casi negro. Ya está en `app/globals.css`.
 - "Refugio de prueba" duplicado en `/aliados`: no es bug de código
   (`partners_nearby` lee la view sin joins); hay dos filas en `partners`.
+
+## 2026-11-28 — Reportes reenviados por WhatsApp
+
+Nico quiere pasar a De Vuelta los reportes del grupo "Mascotas S.O.S. BJ"
+(532 miembros). Hecho: webhook de la WhatsApp Cloud API → borrador con
+extracción de Claude → `/moderacion` → `/perdidos`. Migración 0010.
+Puesta en marcha (Meta, número, token, webhook, modo Live):
+`docs/whatsapp-setup.md`.
+
+Gotchas:
+- Un reenvío con 3 fotos llega como 4 webhooks casi simultáneos. El
+  agrupado vive en SQL (`whatsapp_attach_message`, con advisory lock);
+  hacerlo en TypeScript crea borradores duplicados.
+- Cada mensaje espera 8 s y solo el último del lote corre la IA y
+  contesta. Por eso `maxDuration = 60` en el route.
+- México: Meta manda el remitente como `521` + 10 dígitos, pero se le
+  envía como `52` + 10. `phoneVariants()` acepta ambos en la allowlist.
+- En modo Desarrollo de la app de Meta, el número real no llama al
+  webhook: hay que publicarla (requiere URL de aviso de privacidad).
+- El middleware excluye `/api/whatsapp` (Meta llama sin cookies).
+

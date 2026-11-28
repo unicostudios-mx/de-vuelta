@@ -255,6 +255,8 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 - 2026-11-28: Migración 0009 — el proyecto nuevo no otorga privilegios de tabla por default a los roles de la API; sin ellos Postgres niega antes de evaluar RLS. Ahora se otorgan explícitamente en el repo, con default privileges para tablas futuras (sin `anon`: lo público va por views)
 - 2026-11-28: Fase 7 verificada en producción con un refugio de prueba y dos cuentas: publicar con foto, "Me interesa" + push al refugio, "Adopción concretada" retira al animal + aviso a quien pidió, rescate + push a aliados + "Lo atiendo yo"
 
+- 2026-11-28: **Reportes reenviados por WhatsApp**. No se lee ningún grupo (la API oficial no entra a grupos y los bots no oficiales arriesgan el número; además, privacidad de los miembros). Un moderador reenvía al número de De Vuelta (WhatsApp Cloud API), solo se aceptan remitentes autorizados (`moderators.whatsapp_phone`), la IA crea un borrador y un humano publica. Tabla propia `community_reports` (no `lost_reports`: no hay dueño con cuenta y puede ser un animal encontrado). Contacto visible solo con sesión.
+
 ## 12. Archivos clave creados en Fase 0
 
 - `data/benito-juarez.geojson` — polígono oficial BJ (464 puntos, CVEGEO 09014)
@@ -378,3 +380,11 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 - `lib/geo/near.ts` — parseo/validación del filtro "cerca de ti"; `lib/partner.ts` — `getCurrentPartner()`; `lib/labels.ts` — etiquetas en español compartidas
 - `components/near-filter.tsx` (carga `mapbox-gl` solo si se abre el mapa), `components/places-map.tsx`, `components/interest-form.tsx`, `components/rescue-form.tsx`, `components/adoptable-pet-form.tsx`, `components/confirm-action-button.tsx`, `components/rescue-status-badge.tsx`
 - `app/aliados/`, `app/adopcion/` (+ `actions.ts`), `app/solicitudes/`, `app/rescates/` (+ `actions.ts`), `app/aliado/` (panel + `actions.ts`)
+
+## 20. Archivos clave: reportes reenviados por WhatsApp (2026-11-28)
+
+- `supabase/migrations/0010_whatsapp_community_reports.sql` — `moderators`, `community_reports`, `whatsapp_messages`, view `community_reports_public`, `community_report_contact()`, `whatsapp_attach_message()` (advisory lock por moderador para agrupar los mensajes de un mismo reenvío), bucket `community-photos`
+- `app/api/whatsapp/route.ts` — webhook (verificación GET + firma `X-Hub-Signature-256`); el trabajo corre en `after()`
+- `lib/whatsapp.ts` (Graph API), `lib/whatsapp-intake.ts` (allowlist, agrupado, fotos, espera de 8 s para analizar una vez por lote), `lib/community-extract.ts` (Claude), `lib/geo/geocode.ts` (Mapbox, acotado a BJ), `lib/moderator.ts`
+- `app/moderacion/` (bandeja + revisión + `actions.ts`), `components/community-report-form.tsx`, `app/perdidos/comunidad/[id]/`
+- `docs/whatsapp-setup.md` — puesta en marcha en Meta paso a paso

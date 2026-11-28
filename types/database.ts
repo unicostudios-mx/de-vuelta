@@ -232,6 +232,93 @@ export type Database = {
           },
         ]
       }
+      community_reports: {
+        Row: {
+          ai_notes: string | null
+          breed: string | null
+          colonia: string | null
+          color: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          description: string | null
+          forwarded_by: string | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          location_text: string | null
+          original_text: string | null
+          pet_name: string | null
+          photo_urls: string[]
+          published_at: string | null
+          published_by: string | null
+          resolved_at: string | null
+          reward_amount: number | null
+          seen_at: string | null
+          source: string
+          species: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          ai_notes?: string | null
+          breed?: string | null
+          colonia?: string | null
+          color?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          forwarded_by?: string | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          location_text?: string | null
+          original_text?: string | null
+          pet_name?: string | null
+          photo_urls?: string[]
+          published_at?: string | null
+          published_by?: string | null
+          resolved_at?: string | null
+          reward_amount?: number | null
+          seen_at?: string | null
+          source?: string
+          species?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          ai_notes?: string | null
+          breed?: string | null
+          colonia?: string | null
+          color?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          forwarded_by?: string | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          location_text?: string | null
+          original_text?: string | null
+          pet_name?: string | null
+          photo_urls?: string[]
+          published_at?: string | null
+          published_by?: string | null
+          resolved_at?: string | null
+          reward_amount?: number | null
+          seen_at?: string | null
+          source?: string
+          species?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lost_reports: {
         Row: {
           created_at: string
@@ -356,6 +443,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      moderators: {
+        Row: {
+          active: boolean
+          created_at: string
+          user_id: string
+          whatsapp_phone: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          user_id: string
+          whatsapp_phone?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          user_id?: string
+          whatsapp_phone?: string | null
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -691,6 +799,30 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_messages: {
+        Row: {
+          id: string
+          message_type: string
+          received_at: string
+          report_id: string | null
+          sender_phone: string
+        }
+        Insert: {
+          id: string
+          message_type: string
+          received_at?: string
+          report_id?: string | null
+          sender_phone: string
+        }
+        Update: {
+          id?: string
+          message_type?: string
+          received_at?: string
+          report_id?: string | null
+          sender_phone?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       active_reports_public: {
@@ -706,6 +838,26 @@ export type Database = {
           pet_name: string | null
           photo_urls: string[] | null
           reward_amount: number | null
+          species: string | null
+        }
+        Relationships: []
+      }
+      community_reports_public: {
+        Row: {
+          approx_lat: number | null
+          approx_lng: number | null
+          breed: string | null
+          color: string | null
+          colonia: string | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          kind: string | null
+          pet_name: string | null
+          photo_urls: string[] | null
+          published_at: string | null
+          reward_amount: number | null
+          seen_at: string | null
           species: string | null
         }
         Relationships: []
@@ -812,6 +964,25 @@ export type Database = {
         }[]
       }
       current_partner_id: { Args: never; Returns: string }
+      community_report_add_photo: {
+        Args: { rid: string; url: string }
+        Returns: undefined
+      }
+      community_report_contact: {
+        Args: { rid: string }
+        Returns: { contact_name: string | null; contact_phone: string | null }[]
+      }
+      is_moderator: { Args: never; Returns: boolean }
+      whatsapp_attach_message: {
+        Args: {
+          p_user: string
+          p_message_id: string
+          p_sender: string
+          p_type: string
+          p_text: string | null
+        }
+        Returns: string
+      }
       partners_nearby: {
         Args: { p_lat?: number; p_lng?: number; p_radius_m?: number }
         Returns: {

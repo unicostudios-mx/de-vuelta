@@ -171,3 +171,26 @@ export async function notifyRescueUpdate(args: {
     },
   });
 }
+
+// ── Reportes reenviados por WhatsApp ────────────────────────────────────
+
+/** Broadcast a todo BJ cuando un moderador publica un reporte de la comunidad. */
+export async function notifyCommunityReport(args: {
+  reportId: string;
+  kind: string;
+  species: string;
+  colonia?: string | null;
+  petName?: string | null;
+}): Promise<void> {
+  const especie = SPECIES_ES[args.species] ?? "mascota";
+  const zona = args.colonia ? ` en ${args.colonia}` : " en Benito Juárez";
+  const lost = args.kind === "lost";
+  await sendPush({
+    headings: lost ? "🔴 Mascota perdida cerca de ti" : "🟢 Encontraron una mascota",
+    contents: lost
+      ? `${args.petName ?? `Un ${especie}`} se perdió${zona}. Si lo ves, avisa.`
+      : `Alguien encontró un ${especie}${zona}. ¿Sabes de quién es?`,
+    url: `${SITE_URL}/perdidos/comunidad/${args.reportId}`,
+    target: { included_segments: ["Total Subscriptions"] },
+  });
+}

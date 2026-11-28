@@ -14,6 +14,8 @@ export type ReportPin = {
   lng: number;
   label: string; // nombre de la mascota
   sublabel?: string; // p. ej. "Vista el 9 ago"
+  href?: string; // por defecto /perdidos/{id}
+  found?: boolean; // animal encontrado (pin verde) en vez de perdido
 };
 
 /**
@@ -62,10 +64,10 @@ export function ReportsMap({ pins }: { pins: ReportPin[] }) {
         `<div style="font-family:inherit">
            <strong>${escapeHtml(pin.label)}</strong>
            ${pin.sublabel ? `<br/><span style="color:#6b7280">${escapeHtml(pin.sublabel)}</span>` : ""}
-           <br/><a href="/perdidos/${pin.id}" style="color:#0F766E;text-decoration:underline">Ver reporte</a>
+           <br/><a href="${escapeHtml(pin.href ?? `/perdidos/${pin.id}`)}" style="color:#0F766E;text-decoration:underline">Ver reporte</a>
          </div>`
       );
-      return new mapboxgl.Marker({ color: "#DC2626" })
+      return new mapboxgl.Marker({ color: pin.found ? "#15803D" : "#DC2626" })
         .setLngLat([pin.lng, pin.lat])
         .setPopup(popup)
         .addTo(map);

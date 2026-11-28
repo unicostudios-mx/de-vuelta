@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 // en todas, para que la persona sepa en qué sección está.
 const ACCOUNT_PREFIXES = [
   "/cuenta",
+  "/moderacion",
   "/mascotas",
   "/reportes",
   "/rescates",

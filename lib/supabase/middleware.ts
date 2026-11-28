@@ -46,6 +46,7 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/reportes") ||
     pathname.startsWith("/rescates") ||
     pathname.startsWith("/solicitudes") ||
+    pathname.startsWith("/moderacion") ||
     pathname === "/aliado" ||
     pathname.startsWith("/aliado/") ||
     (pathname.startsWith("/perdidos") && pathname.endsWith("/avistamiento")) ||
