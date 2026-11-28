@@ -66,7 +66,7 @@ export default async function AdopcionPage({
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between gap-3">
                     {pet.name}
-                    <span className="shrink-0 rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-white">
+                    <span className="shrink-0 rounded-full bg-community px-2.5 py-0.5 text-xs font-semibold text-white">
                       En adopción
                     </span>
                   </CardTitle>

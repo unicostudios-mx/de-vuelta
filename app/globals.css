@@ -6,6 +6,7 @@
 /* ── Tokens de diseño — shadcn/ui integrado con la paleta De Vuelta ────────
    Primario  #0F766E (Teal 700)  — acción principal
    Urgencia  #DC2626 (Red 600)   — pérdida activa (= destructive)
+   Jacaranda #6D4BB8               — acento comunitario
    Éxito     #15803D (Green 700) — caso resuelto (el 600 no pasa AA
              con texto blanco: 3.3:1)
    Todos WCAG AA — ver docs/brand.md                                        */
@@ -34,6 +35,11 @@
   --ring: #0f766e;
 
   /* Extensiones de marca */
+  /* Jacaranda: acento de la parte comunitaria (adopción, aliados, casos
+     resueltos). Nunca en botones principales ni en estados de urgencia.
+     #6D4BB8 sobre blanco 6.3:1, sobre --community-soft 5.4:1. */
+  --community: #6d4bb8;
+  --community-soft: #f1ecfb;
   --urgency: #dc2626;
   --success: #15803d; /* Green 700 — 5.0:1 con blanco */
 }
@@ -59,7 +65,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-community: var(--community);
+  --color-community-soft: var(--community-soft);
   --color-urgency: var(--urgency);
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
   --color-success: var(--success);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -76,5 +87,13 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Títulos con la fuente de marca (CardTitle la aplica con font-display). */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }

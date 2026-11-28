@@ -72,8 +72,8 @@ export default async function AliadosPage({
             aria-current={tipo === t.value ? "page" : undefined}
             className={
               tipo === t.value
-                ? "rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-                : "rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground hover:border-primary"
+                ? "rounded-full bg-community px-4 py-2 text-sm font-medium text-white"
+                : "rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground hover:border-community"
             }
           >
             {t.label}
@@ -105,7 +105,7 @@ export default async function AliadosPage({
                 <CardHeader>
                   <CardTitle className="flex items-start justify-between gap-3">
                     <span>{p.name}</span>
-                    <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                    <span className="shrink-0 rounded-full bg-community-soft px-2.5 py-0.5 text-xs font-semibold text-community">
                       {PARTNER_TYPE_LABELS[p.type] ?? p.type}
                     </span>
                   </CardTitle>

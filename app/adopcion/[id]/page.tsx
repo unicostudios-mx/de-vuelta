@@ -55,7 +55,7 @@ export default async function AdopcionDetallePage({
   return (
     <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       {solicitud === "ok" && (
-        <p className="mb-6 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="mb-6 rounded-md bg-community-soft px-4 py-3 text-sm text-community">
           Solicitud enviada. {pet.partner_name} la revisará y te contactará al
           teléfono que dejaste. 🐾
         </p>
@@ -63,7 +63,7 @@ export default async function AdopcionDetallePage({
 
       <div className="mb-6 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">{pet.name}</h1>
-        <span className="shrink-0 rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-white">
+        <span className="shrink-0 rounded-full bg-community px-2.5 py-0.5 text-xs font-semibold text-white">
           En adopción
         </span>
       </div>
