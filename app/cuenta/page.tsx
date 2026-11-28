@@ -6,12 +6,14 @@ import {
   HandHeart,
   Inbox,
   LayoutDashboard,
+  MessageSquareText,
   PawPrint,
   Siren,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentPartner } from "@/lib/partner";
+import { isModerator } from "@/lib/moderator";
 import { LogoutButton } from "@/components/logout-button";
 
 export const metadata = { title: "Mi cuenta — De Vuelta" };
@@ -56,19 +58,34 @@ export default async function CuentaPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/cuenta");
 
-  const partner = await getCurrentPartner(supabase, user.id);
+  const [partner, moderator] = await Promise.all([
+    getCurrentPartner(supabase, user.id),
+    isModerator(supabase, user.id),
+  ]);
 
-  const entries: Entry[] = partner
-    ? [
-        {
-          href: "/aliado",
-          label: "Panel de aliado",
-          help: `Adopciones, solicitudes y casos de rescate de ${partner.name}.`,
-          Icon: LayoutDashboard,
-        },
-        ...ENTRIES,
-      ]
-    : ENTRIES;
+  const entries: Entry[] = [
+    ...(moderator
+      ? [
+          {
+            href: "/moderacion",
+            label: "Moderación",
+            help: "Reportes reenviados por WhatsApp, listos para revisar y publicar.",
+            Icon: MessageSquareText,
+          },
+        ]
+      : []),
+    ...(partner
+      ? [
+          {
+            href: "/aliado",
+            label: "Panel de aliado",
+            help: `Adopciones, solicitudes y casos de rescate de ${partner.name}.`,
+            Icon: LayoutDashboard,
+          },
+        ]
+      : []),
+    ...ENTRIES,
+  ];
 
   return (
     <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">

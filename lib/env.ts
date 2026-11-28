@@ -65,4 +65,21 @@ export const serverEnv = {
   get anthropicApiKey() {
     return serverOnly("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY);
   },
+
+  // WhatsApp Cloud API (reportes reenviados). Ver docs/whatsapp-setup.md.
+  get whatsappVerifyToken() {
+    return serverOnly("WHATSAPP_VERIFY_TOKEN", process.env.WHATSAPP_VERIFY_TOKEN);
+  },
+  get whatsappAppSecret() {
+    return serverOnly("WHATSAPP_APP_SECRET", process.env.WHATSAPP_APP_SECRET);
+  },
+  get whatsappAccessToken() {
+    return serverOnly("WHATSAPP_ACCESS_TOKEN", process.env.WHATSAPP_ACCESS_TOKEN);
+  },
+  get whatsappPhoneNumberId() {
+    return serverOnly(
+      "WHATSAPP_PHONE_NUMBER_ID",
+      process.env.WHATSAPP_PHONE_NUMBER_ID
+    );
+  },
 };

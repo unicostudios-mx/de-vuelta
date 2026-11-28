@@ -68,6 +68,14 @@ explícito). Producción: `de-vuelta.vercel.app`.
   "Lo atiendo yo". Diferido: feed por colonia, perfiles públicos,
   historia continua (7c). Pendiente menor: regenerar `types/database.ts`
   desde la base real (hoy parchado a mano; funciona).
+- **Reportes reenviados por WhatsApp (2026-11-28)**: un moderador reenvía
+  un reporte de un grupo vecinal al número de De Vuelta (WhatsApp Cloud
+  API oficial) → `app/api/whatsapp` → borrador en `community_reports`
+  (migración 0010) con extracción de Claude (`lib/community-extract.ts`)
+  → revisión y publicación en `/moderacion` → público en `/perdidos` y
+  `/perdidos/comunidad/[id]`. Moderadores = filas en `moderators`
+  (`whatsapp_phone` es la lista de remitentes autorizados; alta a mano).
+  Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
 - **Siguiente**: Fase 8 (sostenibilidad). Antes del piloto real: SMTP propio.
 
 ## Comandos
@@ -97,11 +105,17 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   cuelan en la primera/última línea del archivo — revisarlas.
 - RLS: `users`/`pets` (0003), `lost_reports` (0004), `sightings` + view
   pública (0005), `matches` (0006) y `partners`/`adoptable_pets`/
-  `adoption_requests`/`rescue_cases` (0008) ya tienen políticas. Siguen
+  `adoption_requests`/`rescue_cases` (0008) y `moderators`/
+  `community_reports` (0010) ya tienen políticas (`whatsapp_messages` es
+  deny-all a propósito: solo service role). Siguen
   **deny-all** y sin usar: `notifications`, `animal_stories`.
 - Superficies públicas de datos (views con permisos de owner):
-  `active_reports_public`, `partners_public`, `adoptable_pets_public`.
-  Nada más debe leerse sin sesión. `partners` NO se lee directo desde el
+  `active_reports_public`, `partners_public`, `adoptable_pets_public`,
+  `community_reports_public`. Nada más debe leerse sin sesión. El
+  contacto de un reporte de la comunidad sale solo con sesión, por
+  `community_report_contact()`. El bucket `community-photos` es público
+  pero SIN policy de select en `storage.objects` (así no se puede listar
+  y ver fotos de borradores). `partners` NO se lee directo desde el
   cliente salvo la fila propia del aliado (`lib/partner.ts`).
 - Cuenta de aliado = fila en `partners` con `user_id` y `active`. La
   función SQL `current_partner_id()` es la base de todas sus policies.
@@ -152,7 +166,10 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 Configuradas en Vercel y en uso: `NEXT_PUBLIC_SUPABASE_URL` ·
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` · `SUPABASE_SERVICE_ROLE_KEY` ·
 `NEXT_PUBLIC_MAPBOX_TOKEN` · `NEXT_PUBLIC_ONESIGNAL_APP_ID` ·
-`ONESIGNAL_REST_API_KEY` · `ANTHROPIC_API_KEY`. Futura: MercadoPago (F8).
+`ONESIGNAL_REST_API_KEY` · `ANTHROPIC_API_KEY`. Para WhatsApp:
+`WHATSAPP_VERIFY_TOKEN` · `WHATSAPP_APP_SECRET` · `WHATSAPP_ACCESS_TOKEN` ·
+`WHATSAPP_PHONE_NUMBER_ID` (ver `docs/whatsapp-setup.md`). Futura:
+MercadoPago (F8).
 
 OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
 `ONESIGNAL_REST_API_KEY`, `ANTHROPIC_API_KEY`) bajan **vacías** con
