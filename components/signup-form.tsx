@@ -41,6 +41,13 @@ export function SignupForm({ next }: { next?: string }) {
           <Button type="submit" disabled={pending} className="w-full">
             {pending ? "Creando cuenta…" : "Crear cuenta"}
           </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Al crear tu cuenta aceptas el{" "}
+            <Link href="/privacidad" className="text-primary underline">
+              aviso de privacidad
+            </Link>
+            .
+          </p>
         </form>
       )}
 

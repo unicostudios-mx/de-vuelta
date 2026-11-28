@@ -123,8 +123,11 @@ export default async function CuentaPage() {
         Vi un animal que necesita ayuda
       </Link>
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex flex-col items-center gap-4">
         <LogoutButton />
+        <Link href="/privacidad" className="text-sm text-muted-foreground underline">
+          Aviso de privacidad
+        </Link>
       </div>
     </main>
   );
