@@ -18,7 +18,7 @@ export default async function EditarMascotaPage({
   if (!pet) notFound();
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-8 text-2xl font-bold text-foreground">Editar {pet.name}</h1>
       <PetForm action={updatePet.bind(null, pet.id)} pet={pet} submitLabel="Guardar cambios" />
 

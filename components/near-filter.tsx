@@ -91,7 +91,7 @@ export function NearFilter({
           <select
             value={km}
             onChange={(e) => setKm(Number(e.target.value))}
-            className="rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+            className="h-11 rounded-md border border-input bg-background px-2 text-sm md:h-9"
           >
             {RADIUS_OPTIONS_KM.map((r) => (
               <option key={r} value={r}>

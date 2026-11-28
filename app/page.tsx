@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16 text-center">
+    <main className="flex min-h-[75vh] flex-col items-center justify-center px-4 py-12 text-center md:px-6 md:py-16">
       <h1 className="text-4xl font-bold tracking-tight text-primary mb-6">
         De Vuelta
       </h1>
@@ -18,11 +18,11 @@ export default function Home() {
         colonia trabaja para traerla de vuelta.
       </p>
 
-      <Button asChild size="lg" className="mb-4">
+      <Button asChild size="lg" className="mb-4 w-full max-w-sm sm:w-auto sm:max-w-none">
         <Link href="/perdidos">Ver mascotas perdidas en Benito Juárez</Link>
       </Button>
 
-      <div className="mb-6 flex flex-wrap justify-center gap-3">
+      <div className="mb-6 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
         <Button asChild variant="outline">
           <Link href="/adopcion">En adopción cerca de ti</Link>
         </Button>

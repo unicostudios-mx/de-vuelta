@@ -49,7 +49,7 @@ export default async function AliadosPage({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
+    <main className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
         Aliados en Benito Juárez
       </h1>
@@ -72,8 +72,8 @@ export default async function AliadosPage({
             aria-current={tipo === t.value ? "page" : undefined}
             className={
               tipo === t.value
-                ? "rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground"
-                : "rounded-full border border-border bg-card px-3 py-1 text-sm text-foreground hover:border-primary"
+                ? "rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                : "rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground hover:border-primary"
             }
           >
             {t.label}

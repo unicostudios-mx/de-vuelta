@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { LocationPicker } from "@/components/location-picker";
+import { formatRelative } from "@/lib/labels";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
@@ -45,7 +46,7 @@ export default async function PerdidoDetallePage({
   const sightingHref = `/perdidos/${id}/avistamiento`;
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       {aviso === "ok" && (
         <p className="mb-6 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
           Aviso enviado. El dueño ya puede ver tu reporte. Gracias por ayudar. 🐾
@@ -86,7 +87,10 @@ export default async function PerdidoDetallePage({
           <div>
             <dt className="font-medium text-foreground">Última vez vista</dt>
             <dd className="text-muted-foreground">
-              {dateFmt.format(new Date(report.last_seen_at))}
+              <span className="font-medium text-foreground">
+                {formatRelative(report.last_seen_at)}
+              </span>{" "}
+              · {dateFmt.format(new Date(report.last_seen_at))}
             </dd>
           </div>
         )}
@@ -116,11 +120,15 @@ export default async function PerdidoDetallePage({
         Ubicación aproximada (~300 m) por privacidad del dueño.
       </p>
 
-      <Button asChild className="w-full">
-        <Link href={user ? sightingHref : `/login?next=${encodeURIComponent(sightingHref)}`}>
-          La vi — avisar al dueño
-        </Link>
-      </Button>
+      {/* En móvil el botón queda fijo sobre la barra de pestañas: quien
+          reconoce a la mascota no debería tener que bajar hasta el final. */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] md:static">
+        <Button asChild size="lg" className="w-full shadow-lg md:shadow-none">
+          <Link href={user ? sightingHref : `/login?next=${encodeURIComponent(sightingHref)}`}>
+            La vi — avisar al dueño
+          </Link>
+        </Button>
+      </div>
     </main>
   );
 }

@@ -91,7 +91,7 @@ export default async function AliadoPage({
   );
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-10">
       {ok && OK_MESSAGES[ok] && (
         <p className="mb-6 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
           {OK_MESSAGES[ok]}

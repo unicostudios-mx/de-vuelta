@@ -15,7 +15,7 @@ export default async function NuevoReportePage({
     .order("created_at", { ascending: false });
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">Reportar pérdida</h1>
       <p className="mb-8 text-sm text-muted-foreground">
         Entre más precisa la información, más fácil es que un vecino la reconozca.

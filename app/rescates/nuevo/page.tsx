@@ -6,7 +6,7 @@ export const metadata = { title: "Reportar rescate — De Vuelta" };
 
 export default function NuevoRescatePage() {
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
         Reportar un animal que necesita ayuda
       </h1>

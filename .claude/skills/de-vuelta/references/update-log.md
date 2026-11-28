@@ -443,3 +443,16 @@ Estado de la config del proyecto nuevo: Site URL apuntado a producción,
 "Confirm email" APAGADO, plantilla de correo en español SIN rehacer.
 El conector de Supabase de Claude sigue atado a la organización vieja:
 no ve el proyecto nuevo aunque la cuenta vieja sea Developer ahí.
+
+## 2026-11-28 — UX paquete A (fundamentos móviles)
+
+Auditoría de UX/diseño: https://claude.ai/artifact/7WDQAaWZir5DuCirRzrjVe.
+Nico eligió empezar por el paquete A. Hecho: barra de pestañas inferior en
+móvil + `/cuenta` (todo lo personal salió del header, que en 390 px se
+partía en 3 renglones), toques de 44 px en móvil, `success` → `#15803D`
+(el Green 600 daba 3.3:1), `loading`/`error`/`not-found` en español, PNG
+de íconos para iOS/Android, tiempo relativo en `/perdidos` y botón "La vi"
+fijo en móvil. Siguiente recomendado: paquete B (emergencia y difusión).
+
+Gotcha: el layout ya no consulta `partners` en cada request; el panel de
+aliado se enlaza desde `/cuenta`.

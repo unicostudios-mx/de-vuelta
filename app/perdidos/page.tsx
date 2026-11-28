@@ -3,6 +3,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReportsMap, type ReportPin } from "@/components/reports-map";
+import { formatRelative } from "@/lib/labels";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -39,12 +40,12 @@ export default async function PerdidosPage() {
     lng: r.approx_lng!,
     label: r.pet_name ?? "Mascota",
     sublabel: r.last_seen_at
-      ? `Vista: ${dateFmt.format(new Date(r.last_seen_at))}`
+      ? `Vista ${formatRelative(r.last_seen_at)}`
       : undefined,
   }));
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
+    <main className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
         Mascotas perdidas en Benito Juárez
       </h1>
@@ -99,7 +100,16 @@ export default async function PerdidosPage() {
                       {r.color ? ` · ${r.color}` : ""}
                     </p>
                     {r.last_seen_at && (
-                      <p>Vista: {dateFmt.format(new Date(r.last_seen_at))}</p>
+                      <p>
+                        Vista por última vez{" "}
+                        <time
+                          dateTime={r.last_seen_at}
+                          title={dateFmt.format(new Date(r.last_seen_at))}
+                          className="font-medium text-foreground"
+                        >
+                          {formatRelative(r.last_seen_at)}
+                        </time>
+                      </p>
                     )}
                     {r.reward_amount != null && (
                       <p className="font-medium text-foreground">

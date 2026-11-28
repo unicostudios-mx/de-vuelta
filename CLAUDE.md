@@ -109,8 +109,22 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   `app/globals.css`). Agregar componentes con `npx shadcn add <x>` (funciona
   en local; en el entorno remoto de Claude la red lo bloquea).
 - Tokens de color: `primary` = teal de marca `#0F766E`, `destructive` =
-  urgencia `#DC2626`, extras `urgency`/`success`. Usar clases de token
-  (`text-primary`), no hex arbitrarios.
+  urgencia `#DC2626`, extras `urgency`/`success` (`#15803D`; el Green 600
+  no pasa AA con blanco). Usar clases de token (`text-primary`), no hex
+  arbitrarios (excepción: colores de Mapbox, que no leen CSS).
+- **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas,
+  fija abajo); en escritorio, en el header de `app/layout.tsx`. Lo personal
+  (mascotas, reportes, rescates, solicitudes, panel de aliado, salir) va en
+  `/cuenta`, no en el header. Una ruta nueva de cuenta se agrega ahí y en
+  `ACCOUNT_PREFIXES` de `bottom-nav.tsx`. El `layout` deja padding inferior
+  para la barra: un elemento `sticky bottom-…` en móvil debe sumar
+  `3.5rem + env(safe-area-inset-bottom)`.
+- **UX/diseño**: auditoría y dirección visual en
+  https://claude.ai/artifact/7WDQAaWZir5DuCirRzrjVe. Mínimos: toques de
+  44 px en móvil (los `Button`/`Input` ya lo traen), gutter `px-4` en móvil,
+  íconos de `lucide-react` (no emojis funcionales). Los PNG de
+  `public/icons/` se generan desde `icon.svg` (render con Playwright); si
+  cambia el ícono, regenerarlos.
 
 ## Reglas del proyecto
 

@@ -66,3 +66,20 @@ export function formatDistance(meters: number | null | undefined): string | null
   if (meters < 1000) return `a ${Math.round(meters / 50) * 50} m`;
   return `a ${(meters / 1000).toFixed(1)} km`;
 }
+
+const relativeFmt = new Intl.RelativeTimeFormat("es-MX", { numeric: "auto" });
+
+/**
+ * "hace 3 horas", "ayer", "hace 2 días". En una mascota perdida lo que
+ * genera urgencia es cuánto tiempo lleva fuera, no la fecha absoluta.
+ * Se calcula al renderizar en el servidor (las páginas son dinámicas).
+ */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const diffMin = Math.round((new Date(iso).getTime() - now.getTime()) / 60000);
+  const abs = Math.abs(diffMin);
+  if (abs < 1) return "hace un momento";
+  if (abs < 60) return relativeFmt.format(diffMin, "minute");
+  const diffH = Math.round(diffMin / 60);
+  if (Math.abs(diffH) < 24) return relativeFmt.format(diffH, "hour");
+  return relativeFmt.format(Math.round(diffH / 24), "day");
+}

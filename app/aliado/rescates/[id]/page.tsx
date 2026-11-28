@@ -41,7 +41,7 @@ export default async function AliadoRescatePage({
   const takenByOther = c.status === "in_progress" && !mine;
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <Link href="/aliado" className="mb-4 inline-block text-sm text-primary underline">
         ← Volver al panel
       </Link>
