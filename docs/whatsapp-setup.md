@@ -27,7 +27,7 @@ aprobar el nombre del número, de minutos a un par de días).
   El número no podrá usarse en la app de WhatsApp mientras esté en la API.
 - Acceso a Vercel (variables de entorno) y al SQL Editor de Supabase.
 - Una **página de aviso de privacidad** publicada (Meta la pide para
-  poner la app en modo "Live"). Puede ser `de-vuelta.vercel.app/privacidad`.
+  poner la app en modo "Live"). Puede ser `de-vuelta.mx/privacidad`.
 
 > Tip: puedes probar todo HOY sin chip nuevo usando el **número de
 > prueba** que Meta te regala (paso 3). El número real se agrega después.
@@ -118,7 +118,7 @@ Sensitive bajan vacías con `vercel env pull`.)
 ## Paso 8 — Conectar el webhook
 
 1. developers.facebook.com → tu app → **WhatsApp → Configuración**.
-2. **URL de devolución de llamada**: `https://de-vuelta.vercel.app/api/whatsapp`
+2. **URL de devolución de llamada**: `https://de-vuelta.mx/api/whatsapp`
 3. **Token de verificación**: el mismo `WHATSAPP_VERIFY_TOKEN`.
 4. **Verificar y guardar**. Si falla: revisa que el redeploy terminó y
    que el token es idéntico.

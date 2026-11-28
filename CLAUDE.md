@@ -9,11 +9,11 @@ PWA hiperlocal para reunir mascotas perdidas con sus dueños en la Alcaldía
 Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
 Repo: `unicostudios-mx/de-vuelta` (renombrado; antes `vecino-peludo`), rama
 de trabajo: `main` (push directo, NO crear ramas `claude/` sin permiso
-explícito). Producción: `de-vuelta.vercel.app`.
+explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
 
 ## Estado actual
 
-- **Fase 0**: docs listos; pendientes manuales (entrevistas, dominio).
+- **Fase 0**: docs listos; pendientes manuales (entrevistas). Dominio `de-vuelta.mx` comprado 2026-11-28.
 - **Fase 1**: ✅ completa y desplegada en Vercel.
 - **Fase 2**: ✅ completa. Auth email+contraseña, CRUD de mascotas con fotos
   en Storage, RLS real en `users`/`pets` (migración 0003), verificada
@@ -190,7 +190,8 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
   original: en el proyecto viejo estaba encendido, pero usaba el SMTP integrado de
   Supabase, limitado a **2 correos/hora** y con el campo no editable en
   plan Free. Es decir: hoy la app admite 2 registros por hora. Hace falta
-  SMTP propio (Resend) + dominio antes de abrir a usuarios reales. El
+  SMTP propio (Resend) antes de abrir a usuarios reales; el dominio ya
+  existe, pasos en `docs/domain-setup.md` → "Correo propio con Resend". El
   dashboard mismo lo advierte: "not meant to be used for production apps".
   Las cuentas de prueba NO se ven afectadas: se crean con la Admin API y
   `email_confirm: true`, que se salta el mailer.
