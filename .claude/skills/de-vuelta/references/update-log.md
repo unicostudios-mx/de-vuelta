@@ -528,3 +528,17 @@ Gotchas:
   Mapbox, Meta, Resend + SMTP en Supabase): `docs/domain-setup.md`.
 - OJO: el push de OneSignal está atado al dominio; al cambiar la Site URL
   los suscriptores de vercel.app tienen que volver a aceptar.
+
+## 2026-11-28 — SMTP propio con Resend: bloqueador del piloto cerrado
+
+- Resend con `de-vuelta.mx` verificado (DKIM TXT `resend._domainkey` +
+  CNAME `send`/`rsend`, en el Zone Editor de HostGator; el MX y `mail`
+  de HostGator quedan intactos).
+- Supabase: SMTP propio (`smtp.resend.com:465`, usuario `resend`,
+  remitente `no-responder@de-vuelta.mx`), Rate Limits de correo a 100/h,
+  plantilla "Confirm signup" en español apuntando a
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`,
+  y "Confirm email" encendido. Site URL ya es `https://de-vuelta.mx`.
+- Registro real probado por Nico: correo recibido y confirmación OK.
+- OneSignal: Site URL a `de-vuelta.mx` y texto del slide prompt en
+  español, ambos en el dashboard (el SDK ignora el texto del `init`).
