@@ -34,7 +34,7 @@ export default async function MeInteresaPage({
   if (existing) redirect(`/adopcion/${id}`);
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
         Me interesa adoptar a {pet.name}
       </h1>

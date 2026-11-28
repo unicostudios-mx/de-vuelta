@@ -6,7 +6,8 @@
 /* ── Tokens de diseño — shadcn/ui integrado con la paleta De Vuelta ────────
    Primario  #0F766E (Teal 700)  — acción principal
    Urgencia  #DC2626 (Red 600)   — pérdida activa (= destructive)
-   Éxito     #16A34A (Green 600) — caso resuelto
+   Éxito     #15803D (Green 700) — caso resuelto (el 600 no pasa AA
+             con texto blanco: 3.3:1)
    Todos WCAG AA — ver docs/brand.md                                        */
 
 :root {
@@ -34,7 +35,7 @@
 
   /* Extensiones de marca */
   --urgency: #dc2626;
-  --success: #16a34a;
+  --success: #15803d; /* Green 700 — 5.0:1 con blanco */
 }
 
 @theme inline {

@@ -26,7 +26,7 @@ export default async function EditarAdoptablePage({
   if (!pet || pet.adopted_at) notFound();
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-10">
+    <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-8 text-2xl font-bold text-foreground">Editar a {pet.name}</h1>
       <AdoptablePetForm
         action={updateAdoptablePet.bind(null, pet.id)}

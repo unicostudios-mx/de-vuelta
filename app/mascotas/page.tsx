@@ -22,7 +22,7 @@ export default async function MascotasPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-10">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-foreground">Mis mascotas</h1>
         <Button asChild>

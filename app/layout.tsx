@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentPartner } from "@/lib/partner";
-import { LogoutButton } from "@/components/logout-button";
+import { BottomNav } from "@/components/bottom-nav";
 import { PushInit } from "@/components/push-init";
 import { SwRegister } from "@/components/sw-register";
 
@@ -17,9 +16,9 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
-    // iOS no soporta SVG en apple-touch-icon; se sirve el mismo SVG como
-    // mejor esfuerzo hasta generar PNGs (decisión: solo SVG en Fase 1).
-    apple: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    // iOS no soporta SVG en apple-touch-icon: PNG de 180 px sin esquinas
+    // redondeadas (iOS las recorta solo). Se generan desde icon.svg.
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -28,9 +27,18 @@ export const metadata: Metadata = {
   },
 };
 
+const DESKTOP_LINKS = [
+  { href: "/perdidos", label: "Perdidos" },
+  { href: "/adopcion", label: "Adopción" },
+  { href: "/aliados", label: "Aliados" },
+  { href: "/rescates/nuevo", label: "Animal en riesgo" },
+];
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Necesario para que env(safe-area-inset-bottom) funcione en iPhone.
+  viewportFit: "cover",
   themeColor: "#0F766E",
 };
 
@@ -43,56 +51,61 @@ export default async function RootLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const partner = user ? await getCurrentPartner(supabase, user.id) : null;
 
   return (
     <html lang="es-MX">
       <body>
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border px-6 py-4">
-          <Link href="/" className="font-bold text-primary">
-            De Vuelta
-          </Link>
-          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <Link href="/perdidos" className="text-foreground hover:text-primary">
-              Perdidos
+        <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-6 px-4 md:px-6">
+            <Link href="/" className="text-lg font-bold text-primary">
+              De Vuelta
             </Link>
-            <Link href="/adopcion" className="text-foreground hover:text-primary">
-              Adopción
-            </Link>
-            <Link href="/aliados" className="text-foreground hover:text-primary">
-              Aliados
-            </Link>
-            {user ? (
-              <>
-                <Link href="/mascotas" className="text-foreground hover:text-primary">
-                  Mis mascotas
+            {/* En móvil la navegación vive en la barra inferior (BottomNav). */}
+            <nav
+              aria-label="Navegación principal"
+              className="hidden items-center gap-1 text-sm md:flex"
+            >
+              {DESKTOP_LINKS.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-md px-3 py-2 text-foreground hover:bg-accent hover:text-primary"
+                >
+                  {l.label}
                 </Link>
-                <Link href="/reportes" className="text-foreground hover:text-primary">
-                  Reportes
+              ))}
+              {user ? (
+                <Link
+                  href="/cuenta"
+                  className="ml-2 rounded-md px-3 py-2 font-medium text-primary hover:bg-accent"
+                >
+                  Mi cuenta
                 </Link>
-                <Link href="/rescates" className="text-foreground hover:text-primary">
-                  Rescate
-                </Link>
-                {partner && (
-                  <Link href="/aliado" className="font-medium text-primary hover:underline">
-                    Panel de aliado
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="rounded-md px-3 py-2 text-foreground hover:bg-accent hover:text-primary"
+                  >
+                    Iniciar sesión
                   </Link>
-                )}
-                <LogoutButton />
-              </>
-            ) : (
-              <>
-                <Link href="/login" className="text-foreground hover:text-primary">
-                  Iniciar sesión
-                </Link>
-                <Link href="/signup" className="text-foreground hover:text-primary">
-                  Registrarme
-                </Link>
-              </>
-            )}
-          </nav>
+                  <Link
+                    href="/signup"
+                    className="ml-1 rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground hover:bg-primary/90"
+                  >
+                    Registrarme
+                  </Link>
+                </>
+              )}
+            </nav>
+          </div>
         </header>
-        {children}
+        {/* El padding inferior deja libre el espacio de la barra de pestañas
+            (56 px + el área segura del iPhone) para que no tape contenido. */}
+        <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+          {children}
+        </div>
+        <BottomNav signedIn={!!user} />
         <SwRegister />
         {user && <PushInit userId={user.id} />}
       </body>

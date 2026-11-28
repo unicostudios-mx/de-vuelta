@@ -36,7 +36,7 @@ export default async function RescatesPage({
     .order("created_at", { ascending: false });
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-10">
       {reporte === "ok" && (
         <p className="mb-6 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
           Reporte enviado. Ya les avisamos a los aliados; te notificaremos

@@ -19,8 +19,8 @@ export function LogoutButton() {
         }
       }}
     >
-      <Button type="submit" variant="ghost" size="sm">
-        Salir
+      <Button type="submit" variant="outline">
+        Cerrar sesión
       </Button>
     </form>
   );

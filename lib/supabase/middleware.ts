@@ -41,6 +41,7 @@ export async function updateSession(request: NextRequest) {
   // en singular), /rescates y /solicitudes exigen sesión, igual que el
   // formulario de "Me interesa".
   const isProtectedRoute =
+    pathname.startsWith("/cuenta") ||
     pathname.startsWith("/mascotas") ||
     pathname.startsWith("/reportes") ||
     pathname.startsWith("/rescates") ||

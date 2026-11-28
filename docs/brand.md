@@ -76,10 +76,12 @@
 
 | Rol | Nombre | Hex | Contraste sobre blanco | Uso |
 |---|---|---|---|---|
-| **Primario / acción** | Teal 700 | `#0F766E` | 5.9:1 ✅ AA | Botones principales, links, iconos activos |
-| **Urgencia / pérdida activa** | Red 600 | `#DC2626` | 4.5:1 ✅ AA | Badge "Perdido", alertas, contador de horas |
-| **Éxito / caso resuelto** | Green 600 | `#16A34A` | 4.5:1 ✅ AA | "¡Encontrado!", confirmaciones, donación completada |
-| **Neutral oscuro** | Gray 900 | `#111827` | 16.1:1 ✅ AAA | Texto principal, títulos |
+| **Primario / acción** | Teal 700 | `#0F766E` | 5.5:1 ✅ AA | Botones principales, links, iconos activos |
+| **Urgencia / pérdida activa** | Red 600 | `#DC2626` | 4.8:1 ✅ AA | Badge "Perdido", alertas, contador de horas |
+| **Éxito / caso resuelto** | Green 700 | `#15803D` | 5.0:1 ✅ AA | "¡Encontrado!", confirmaciones, donación completada |
+| **Neutral oscuro** | Gray 900 | `#111827` | 17.7:1 ✅ AAA |
+
+> Corrección 2026-11-28: la v1.1 listaba Green 600 `#16A34A` con 4.5:1, pero mide 3.3:1 con blanco y no pasa AA en los badges. Se cambió a Green 700. Texto principal, títulos |
 | **Neutral claro** | Gray 50 | `#F9FAFB` | — | Fondos de pantalla, cards |
 
 **Nota de implementación:** El rojo de urgencia (`#DC2626`) debe usarse con moderación — solo para el estado "Perdido activo". Usarlo en otros contextos desensibiliza la alerta. Considerar un naranja (`#EA580C`, 3.5:1 — solo texto grande) para el estado intermedio "Avistado, no confirmado".
