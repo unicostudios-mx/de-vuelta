@@ -9,6 +9,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const TEAL = "#0F766E";
+const JACARANDA = "#6D4BB8";
 const RED = "#DC2626";
 
 // Satori (el motor de ImageResponse) solo decodifica JPEG y PNG. Las fotos
@@ -134,20 +135,28 @@ export default async function Image({ params }: { params: Promise<{ id: string }
                 alignItems: "center",
               }}
             >
+              {/* Símbolo simplificado (ver components/logo.tsx) */}
               <svg
-                width="40"
-                height="40"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke={TEAL}
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                width="44"
+                height="44"
+                viewBox="40 30 432 432"
                 style={{ marginRight: 12 }}
               >
-                <path d="M4 12a8 8 0 1 0 2.4-5.7" />
-                <path d="M4 4v4.5h4.5" />
-                <circle cx="12" cy="12" r="2.2" fill={TEAL} stroke="none" />
+                <defs>
+                  <clipPath id="dv-in">
+                    <path d="M166 296V176l90-64 90 64v120a90 90 0 0 1-180 0z" />
+                  </clipPath>
+                </defs>
+                <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="44">
+                  <path stroke={TEAL} d="M64 214 256 74l192 140M386 164v32M126 164v132a130 130 0 0 0 38 92" />
+                  <path stroke={JACARANDA} d="M164 388a130 130 0 0 0 222-92v-34" />
+                </g>
+                <path fill={JACARANDA} stroke={JACARANDA} strokeWidth="12" strokeLinejoin="round" d="M386 204l42 62h-84z" />
+                <path
+                  fill={TEAL}
+                  clipPath="url(#dv-in)"
+                  d="M178 470c-8-86-6-166 12-224 10-56 38-90 72-90 22 0 38 12 46 28l22 6c16 4 22 16 18 28-4 12-14 16-28 16l-22 2c-10 10-18 24-24 40-12 40-16 114-14 194z"
+                />
               </svg>
               De Vuelta · Benito Juárez
             </div>
