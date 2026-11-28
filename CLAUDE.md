@@ -52,7 +52,11 @@ explícito). Producción: `de-vuelta.vercel.app`.
   `SUPABASE_SERVICE_ROLE_KEY`). El CLI local sigue linkeado al viejo:
   correr `supabase link --project-ref cfjlnamzhpusmnpkuelf`. La config de
   Auth (Site URL, plantilla de correo, Confirm email) NO viajó: hay que
-  rehacerla en el proyecto nuevo.
+  rehacerla en el proyecto nuevo. OJO: el proyecto nuevo NO da
+  privilegios de tabla por default a `anon`/`authenticated`/`service_role`
+  (el viejo sí): sin ellos Postgres niega antes de evaluar RLS. La 0009 los
+  otorga explícitamente y fija default privileges para tablas futuras. Si
+  algo responde "permission denied for table", empezar por ahí.
 - **Fase 7 (piloto)**: 🔄 código listo; 0008 incluida en la base nueva,
   sin verificar end-to-end. Alcance:
   directorio de aliados (`/aliados`), adopción curada (`/adopcion` +
