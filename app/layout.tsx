@@ -4,6 +4,8 @@ import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/bottom-nav";
 import { SITE_URL } from "@/lib/site";
+import { fontDisplay, fontSans } from "@/lib/fonts";
+import { Logo } from "@/components/logo";
 import { PushInit } from "@/components/push-init";
 import { SwRegister } from "@/components/sw-register";
 
@@ -56,12 +58,12 @@ export default async function RootLayout({
   } = await supabase.auth.getUser();
 
   return (
-    <html lang="es-MX">
+    <html lang="es-MX" className={`${fontSans.variable} ${fontDisplay.variable}`}>
       <body>
         <header className="sticky top-0 z-30 print:hidden border-b border-border bg-background/95 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-6 px-4 md:px-6">
-            <Link href="/" className="text-lg font-bold text-primary">
-              De Vuelta
+            <Link href="/" aria-label="De Vuelta, inicio">
+              <Logo />
             </Link>
             {/* En móvil la navegación vive en la barra inferior (BottomNav). */}
             <nav

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Heart } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +56,7 @@ export default async function AdopcionDetallePage({
   return (
     <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       {solicitud === "ok" && (
-        <p className="mb-6 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="mb-6 rounded-md bg-community-soft px-4 py-3 text-sm text-community">
           Solicitud enviada. {pet.partner_name} la revisará y te contactará al
           teléfono que dejaste. 🐾
         </p>
@@ -63,7 +64,7 @@ export default async function AdopcionDetallePage({
 
       <div className="mb-6 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">{pet.name}</h1>
-        <span className="shrink-0 rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-white">
+        <span className="shrink-0 rounded-full bg-community px-2.5 py-0.5 text-xs font-semibold text-white">
           En adopción
         </span>
       </div>
@@ -71,12 +72,15 @@ export default async function AdopcionDetallePage({
       {pet.photo_urls && pet.photo_urls.length > 0 && (
         <div className="mb-6 space-y-2">
           <a href={pet.photo_urls[0]} target="_blank" rel="noopener noreferrer">
+            {/* Vertical: en adopción la foto es lo que enamora, y casi
+                todas se toman con el teléfono en vertical. */}
             <Image
               src={pet.photo_urls[0]}
               alt={pet.name ?? ""}
               width={640}
-              height={360}
-              className="aspect-video w-full rounded-md object-cover"
+              height={800}
+              sizes="(max-width: 512px) 100vw, 512px"
+              className="aspect-[4/5] w-full rounded-xl object-cover"
               priority
             />
           </a>
@@ -142,18 +146,19 @@ export default async function AdopcionDetallePage({
           </Link>
         </div>
       ) : (
-        <>
-          <Button asChild className="w-full">
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] rounded-xl bg-background/95 pt-2 backdrop-blur md:static md:bg-transparent md:pt-0">
+          <Button asChild size="lg" className="w-full shadow-lg md:shadow-none">
             <Link
               href={user ? interestHref : `/login?next=${encodeURIComponent(interestHref)}`}
             >
+              <Heart aria-hidden="true" />
               Me interesa adoptar a {pet.name}
             </Link>
           </Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
+          <p className="mt-2 pb-1 text-center text-xs text-muted-foreground">
             Tu mensaje y tu teléfono solo los ve {pet.partner_name}.
           </p>
-        </>
+        </div>
       )}
     </main>
   );

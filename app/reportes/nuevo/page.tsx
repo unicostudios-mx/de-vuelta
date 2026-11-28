@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ReportForm } from "@/components/report-form";
-import { Button } from "@/components/ui/button";
+import { ExpressReportForm } from "@/components/express-report-form";
 
 export default async function NuevoReportePage({
   searchParams,
 }: {
-  searchParams: Promise<{ pet?: string }>;
+  searchParams: Promise<{ pet?: string; express?: string }>;
 }) {
-  const { pet } = await searchParams;
+  const { pet, express } = await searchParams;
   const supabase = await createClient();
   const { data: pets } = await supabase
     .from("pets")
@@ -22,19 +22,21 @@ export default async function NuevoReportePage({
         Entre más precisa la información, más fácil es que un vecino la reconozca.
       </p>
 
-      {!pets || pets.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-4">
-          <p className="mb-4 text-sm text-foreground">
-            Primero registra a tu mascota con una foto y sus señas. Toma un
-            par de minutos y al terminar te traemos aquí para publicar el
-            reporte.
-          </p>
-          <Button asChild variant="destructive" className="w-full">
-            <Link href="/mascotas/nueva?para=reporte">Registrar a mi mascota</Link>
-          </Button>
-        </div>
+      {!pets || pets.length === 0 || express === "1" ? (
+        // Sin mascota registrada: todo en una pantalla, sin desvíos. En el
+        // peor momento no se le puede pedir a nadie "primero ve a otra
+        // sección y luego regresa".
+        <ExpressReportForm />
       ) : (
-        <ReportForm pets={pets} defaultPetId={pet} />
+        <>
+          <ReportForm pets={pets} defaultPetId={pet} />
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            ¿No está en la lista?{" "}
+            <Link href="/reportes/nuevo?express=1" className="text-primary underline">
+              Repórtala sin registrarla antes
+            </Link>
+          </p>
+        </>
       )}
     </main>
   );

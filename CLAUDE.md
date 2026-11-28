@@ -124,7 +124,12 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   en local; en el entorno remoto de Claude la red lo bloquea).
 - Tokens de color: `primary` = teal de marca `#0F766E`, `destructive` =
   urgencia `#DC2626`, extras `urgency`/`success` (`#15803D`; el Green 600
-  no pasa AA con blanco). Usar clases de token (`text-primary`), no hex
+  no pasa AA con blanco) y `community`/`community-soft` (jacaranda
+  `#6D4BB8`/`#F1ECFB`: solo adopción, aliados y casos resueltos, nunca en
+  botones principales). Fuentes: `font-sans` (Inter) y `font-display`
+  (Bricolage Grotesque, títulos y marca) vía `next/font` en `lib/fonts.ts`.
+  Marca: `components/logo.tsx` (`Logo`, `LogoMark`). Identidad completa en
+  `docs/brand.md` → "Identidad visual: Jacaranda". Usar clases de token (`text-primary`), no hex
   arbitrarios (excepción: colores de Mapbox, que no leen CSS).
 - **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas,
   fija abajo); en escritorio, en el header de `app/layout.tsx`. Lo personal

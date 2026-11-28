@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/print-button";
+import { Logo } from "@/components/logo";
 import { SPECIES_LABELS, formatRelative } from "@/lib/labels";
 import { SITE_URL } from "@/lib/site";
 
@@ -69,7 +70,7 @@ export default async function CartelPage({
       </div>
 
       <article className="flex flex-col items-center rounded-xl border-4 border-destructive bg-white p-6 text-center text-gray-900 print:break-inside-avoid print:rounded-none print:border-[8px] print:p-5">
-        <p className="text-4xl font-black uppercase tracking-wide text-destructive sm:text-5xl">
+        <p className="font-display text-4xl font-extrabold uppercase tracking-wide text-destructive sm:text-5xl">
           ¿Me has visto?
         </p>
         <p className="mt-1 text-lg font-semibold">
@@ -122,7 +123,7 @@ export default async function CartelPage({
               Tu aviso le llega directo al dueño. No necesitas su teléfono.
             </p>
             <p className="mt-2 break-all text-sm text-gray-600">{url}</p>
-            <p className="mt-3 text-lg font-bold text-primary">De Vuelta</p>
+            <Logo className="mt-3" />
           </div>
         </div>
       </article>

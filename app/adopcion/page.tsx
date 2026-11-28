@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NearFilter } from "@/components/near-filter";
 import { parseNear, nearRpcArgs, type NearParams } from "@/lib/geo/near";
 import {
@@ -45,52 +44,54 @@ export default async function AdopcionPage({
             : "Todavía no hay animales publicados. Los refugios aliados los irán subiendo pronto."}
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
           {pets.map((pet) => (
-            <Link key={pet.id} href={`/adopcion/${pet.id}`}>
-              <Card className="h-full overflow-hidden pt-0 transition-shadow hover:shadow-md">
-                <div className="relative aspect-video w-full bg-muted">
-                  {pet.photo_urls?.[0] ? (
-                    <Image
-                      src={pet.photo_urls[0]}
-                      alt={pet.name}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                      Sin foto
-                    </span>
-                  )}
-                </div>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between gap-3">
-                    {pet.name}
-                    <span className="shrink-0 rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-white">
-                      En adopción
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-1 text-sm text-muted-foreground">
-                  <p>
-                    {[
-                      SPECIES_LABELS[pet.species] ?? pet.species,
-                      pet.breed,
-                      pet.sex !== "unknown" ? SEX_LABELS[pet.sex] : null,
-                      pet.size ? SIZE_LABELS[pet.size] : null,
-                      formatAge(pet.age_months),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                  <p>
-                    Con {pet.partner_name}
-                    {pet.distance_m != null
-                      ? ` · ${formatDistance(pet.distance_m)}`
-                      : ""}
-                  </p>
-                </CardContent>
-              </Card>
+            <Link
+              key={pet.id}
+              href={`/adopcion/${pet.id}`}
+              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md"
+            >
+              {/* Foto vertical y protagonista: es lo que hace que alguien
+                  se detenga. La rejilla de 2 columnas en el teléfono deja
+                  ver varias de un vistazo, como un catálogo. */}
+              <div className="relative aspect-[4/5] w-full bg-community-soft">
+                {pet.photo_urls?.[0] ? (
+                  <Image
+                    src={pet.photo_urls[0]}
+                    alt={pet.name}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 300px"
+                    className="object-cover transition-transform group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-sm text-community">
+                    Sin foto
+                  </span>
+                )}
+                {pet.distance_m != null && (
+                  <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium text-foreground">
+                    {formatDistance(pet.distance_m)}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col gap-0.5 p-3">
+                <span className="font-display text-lg leading-tight font-bold text-foreground">
+                  {pet.name}
+                </span>
+                <span className="text-xs text-muted-foreground sm:text-sm">
+                  {[
+                    SPECIES_LABELS[pet.species] ?? pet.species,
+                    pet.sex !== "unknown" ? SEX_LABELS[pet.sex] : null,
+                    pet.size ? SIZE_LABELS[pet.size] : null,
+                    formatAge(pet.age_months),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                <span className="mt-auto pt-1 text-xs font-medium text-community">
+                  Con {pet.partner_name}
+                </span>
+              </div>
             </Link>
           ))}
         </div>

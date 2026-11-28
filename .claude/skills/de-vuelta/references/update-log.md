@@ -473,6 +473,30 @@ Gotcha: para probar local sin Supabase sirve un mock de PostgREST en
 hosts locales: las fotos salen rotas solo en esa prueba.
 Pendiente (decisión de Nico): reporte exprés en una sola pantalla.
 
+## 2026-11-28 — UX paquete C (identidad Jacaranda)
+
+Nico eligió "Jacaranda" entre 3 propuestas. Aplicado: `next/font` (Inter +
+Bricolage Grotesque) en `lib/fonts.ts`, tokens `community`/`community-soft`,
+símbolo de flecha (`components/logo.tsx`) en header, home, cartel, imagen
+OG e íconos PNG/SVG. Detalle en `docs/brand.md`.
+Gotcha: `next/font/google` baja las fuentes en el build; si un build local
+falla por red, es eso (en Vercel no pasa).
+
+## 2026-11-28 — UX: reporte exprés, adopción y bordes
+
+- Reporte exprés: `/reportes/nuevo` sin mascotas (o con `?express=1`) usa
+  `ExpressReportForm` → `createExpressReport`, que valida el reporte
+  ANTES de crear la mascota (no deja huérfanas por un punto fuera de BJ).
+  Alta de mascotas compartida en `lib/pets.ts` (`insertPet`, `petSchema`,
+  `uploadPhotos`). Sin cambios de esquema. Coordinado con el hilo de
+  reportes reenviados por WhatsApp (tabla nueva `community_reports`, 0010).
+- Adopción: fotos 4:5, rejilla de 2 columnas en móvil, "Me interesa" fijo.
+- Gotcha: Tailwind v4 pinta `border` con currentColor; faltaba la regla
+  base `border-color: var(--border)` y las Card/botones outline salían con
+  borde casi negro. Ya está en `app/globals.css`.
+- "Refugio de prueba" duplicado en `/aliados`: no es bug de código
+  (`partners_nearby` lee la view sin joins); hay dos filas en `partners`.
+
 ## 2026-11-28 — Reportes reenviados por WhatsApp
 
 Nico quiere pasar a De Vuelta los reportes del grupo "Mascotas S.O.S. BJ"
