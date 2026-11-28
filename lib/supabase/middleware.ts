@@ -37,10 +37,18 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
   // /perdidos es público; solo el formulario de avistamiento exige sesión.
+  // Fase 7: /adopcion y /aliados (directorio) son públicos; /aliado (panel,
+  // en singular), /rescates y /solicitudes exigen sesión, igual que el
+  // formulario de "Me interesa".
   const isProtectedRoute =
     pathname.startsWith("/mascotas") ||
     pathname.startsWith("/reportes") ||
-    (pathname.startsWith("/perdidos") && pathname.endsWith("/avistamiento"));
+    pathname.startsWith("/rescates") ||
+    pathname.startsWith("/solicitudes") ||
+    pathname === "/aliado" ||
+    pathname.startsWith("/aliado/") ||
+    (pathname.startsWith("/perdidos") && pathname.endsWith("/avistamiento")) ||
+    (pathname.startsWith("/adopcion") && pathname.endsWith("/me-interesa"));
 
   if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone();

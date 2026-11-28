@@ -12,12 +12,20 @@ const withSerwist = withSerwistInit({
   register: false,
 });
 
+// El host de Storage sale de la misma variable que usa el cliente, para que
+// cambiar de proyecto de Supabase sea solo cambiar variables en Vercel. (En
+// 2026-11 el proyecto se mudó de cuenta y el host fijo aquí habría roto
+// todas las fotos.) El respaldo fijo es el proyecto actual.
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+  : "cfjlnamzhpusmnpkuelf.supabase.co";
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "ypmlsydglregsuzbgric.supabase.co",
+        hostname: supabaseHost,
         pathname: "/storage/v1/object/public/**",
       },
     ],

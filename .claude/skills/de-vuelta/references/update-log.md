@@ -389,3 +389,38 @@ toast de la UI, que la primera vez dijo éxito sin guardar nada.
 
 **Sin probar todavía**: el registro real por formulario. No se puede cerrar
 hasta que haya SMTP propio.
+
+## 2026-11-28 — Fase 7 (piloto) construida; 0008 sin aplicar
+
+Alcance acordado con Nico: aliados + adopción curada + rescate. Detalle y
+decisiones en `CONTEXT.md` (sección 11, entradas del 2026-11-28).
+
+**Estado al cerrar la sesión**: código en PR; la migración
+`0008_partners_adoption_rescue.sql` NO está aplicada. El proyecto de
+Supabase `devuelta-mvp` estaba **pausado** (Free pausa por inactividad) y
+no se pudo reactivar: la organización ya tenía 2 proyectos Free activos
+(`yemz-redes`, `letra-chica`). Mientras siga pausado, producción no lee ni
+escribe nada.
+
+**Cómo se probó sin la base real**: Postgres 16 + PostGIS local con stubs
+de Supabase (roles `anon`/`authenticated`, `auth.uid()` leyendo
+`request.jwt.claim.sub`, `storage.objects`/`foldername`). Las 8
+migraciones aplican en limpio y 32 casos de RLS pasan, incluidos los
+negativos (vecino publicando animales, aliado leyendo solicitudes ajenas,
+aliado reescribiendo el teléfono de una solicitud, asignar un rescate a
+otro aliado, pedir un animal ya adoptado). Sirve para SQL y RLS; no prueba
+Storage real ni push.
+
+**Pendiente**: aplicar 0008 → regenerar `types/database.ts` (parchado a
+mano; comparar contra lo que genere el CLI) → dar de alta un aliado de
+prueba → recorrer los tres flujos en producción, push incluido.
+
+Gotchas:
+- `/aliado` (panel, singular) vs `/aliados` (directorio, plural): el
+  middleware protege `pathname === "/aliado" || startsWith("/aliado/")`.
+  Un `startsWith("/aliado")` a secas volvería privado el directorio.
+- Una cuenta de aliado ve por RLS TODOS los casos de rescate y todas las
+  solicitudes de su refugio. Las páginas personales (`/rescates`,
+  `/solicitudes`) filtran explícitamente por `reporter_id`/`requester_id`
+  — no quitar ese filtro "porque RLS ya lo hace".
+- La carpeta en `adoption-photos` es el id del ALIADO, no del usuario.

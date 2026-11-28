@@ -92,3 +92,48 @@ export async function puedeAnalizarFoto(
     (porReporte.count ?? 0) < MAX_ANALISIS_POR_REPORTE_POR_HORA
   );
 }
+
+// ── Fase 7 ──────────────────────────────────────────────────────────────
+
+/**
+ * Cada caso de rescate dispara un push a TODOS los aliados, así que el
+ * techo es bajo: nadie se topa legítimamente con más de unos cuantos
+ * animales en apuros en una hora. Falla abierto, igual que los avisos.
+ */
+const MAX_RESCATES_POR_HORA = 5;
+
+export async function puedeReportarRescate(
+  supabase: Client,
+  reporterId: string
+): Promise<boolean> {
+  const { count, error } = await supabase
+    .from("rescue_cases")
+    .select("*", { count: "exact", head: true })
+    .eq("reporter_id", reporterId)
+    .gte("created_at", haceUnaHora());
+
+  if (error || count === null) return true;
+  return count < MAX_RESCATES_POR_HORA;
+}
+
+/**
+ * La DB ya impide dos solicitudes de la misma persona por el mismo animal
+ * (unique). Esto cubre a quien le da "Me interesa" a todo el catálogo:
+ * cada solicitud es un push al refugio y trabajo de revisión para ellos.
+ */
+const MAX_SOLICITUDES_POR_DIA = 5;
+
+export async function puedePedirAdopcion(
+  supabase: Client,
+  requesterId: string
+): Promise<boolean> {
+  const desde = new Date(Date.now() - 24 * UNA_HORA_MS).toISOString();
+  const { count, error } = await supabase
+    .from("adoption_requests")
+    .select("*", { count: "exact", head: true })
+    .eq("requester_id", requesterId)
+    .gte("created_at", desde);
+
+  if (error || count === null) return true;
+  return count < MAX_SOLICITUDES_POR_DIA;
+}
