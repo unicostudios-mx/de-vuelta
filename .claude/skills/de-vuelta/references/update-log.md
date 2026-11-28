@@ -424,3 +424,22 @@ Gotchas:
   `/solicitudes`) filtran explícitamente por `reporter_id`/`requester_id`
   — no quitar ese filtro "porque RLS ya lo hace".
 - La carpeta en `adoption-photos` es el id del ALIADO, no del usuario.
+
+## 2026-11-28 (cierre) — Fase 7 verificada en producción
+
+Lo que pasó después de la entrada anterior:
+
+1. Nico abrió una cuenta nueva de Supabase. El respaldo del proyecto viejo
+   (fechado 2026-08-28) tenía **cero filas** y el zip de Storage estaba
+   vacío: no hubo nada que migrar. La base se recreó pegando las
+   migraciones 0001-0008 en el SQL Editor.
+2. Con sesión iniciada nada funcionaba: el proyecto nuevo no otorga
+   privilegios de tabla por default. Migración 0009. Ver
+   troubleshooting → "permission denied for table X".
+3. Verificado end-to-end con un refugio de prueba y dos cuentas, push
+   incluido.
+
+Estado de la config del proyecto nuevo: Site URL apuntado a producción,
+"Confirm email" APAGADO, plantilla de correo en español SIN rehacer.
+El conector de Supabase de Claude sigue atado a la organización vieja:
+no ve el proyecto nuevo aunque la cuenta vieja sea Developer ahí.
