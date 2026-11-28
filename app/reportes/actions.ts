@@ -77,7 +77,9 @@ export async function createReport(
 
   revalidatePath("/reportes");
   revalidatePath("/perdidos");
-  redirect("/reportes");
+  // Directo al reporte con el panel de "¿y ahora qué?": lo primero que
+  // sirve después de publicar es difundirlo.
+  redirect(`/reportes/${created.id}?nuevo=1`);
 }
 
 /**

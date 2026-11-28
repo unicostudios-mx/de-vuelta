@@ -36,10 +36,9 @@ async function uploadPhotos(
   return urls;
 }
 
-export async function createPet(
-  prevState: PetActionState,
+async function insertPet(
   formData: FormData
-): Promise<PetActionState> {
+): Promise<{ error: string } | { id: string }> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -56,20 +55,47 @@ export async function createPet(
     return { error: "No se pudieron subir las fotos. Intenta de nuevo." };
   }
 
-  const { error } = await supabase.from("pets").insert({
-    owner_id: user.id,
-    name: parsed.data.name,
-    species: parsed.data.species,
-    breed: parsed.data.breed || null,
-    color: parsed.data.color,
-    description: parsed.data.description || null,
-    photo_urls: photoUrls,
-  });
+  const { data, error } = await supabase
+    .from("pets")
+    .insert({
+      owner_id: user.id,
+      name: parsed.data.name,
+      species: parsed.data.species,
+      breed: parsed.data.breed || null,
+      color: parsed.data.color,
+      description: parsed.data.description || null,
+      photo_urls: photoUrls,
+    })
+    .select("id")
+    .single();
 
-  if (error) return { error: "No se pudo guardar la mascota. Intenta de nuevo." };
+  if (error || !data) return { error: "No se pudo guardar la mascota. Intenta de nuevo." };
 
   revalidatePath("/mascotas");
+  return { id: data.id };
+}
+
+export async function createPet(
+  prevState: PetActionState,
+  formData: FormData
+): Promise<PetActionState> {
+  const result = await insertPet(formData);
+  if ("error" in result) return { error: result.error };
   redirect("/mascotas");
+}
+
+/**
+ * Variante para quien llega desde "Perdí a mi mascota" sin mascota
+ * registrada: al guardar sigue directo al reporte con ella preseleccionada,
+ * en vez de dejarla en la lista de mascotas buscando el siguiente paso.
+ */
+export async function createPetThenReport(
+  prevState: PetActionState,
+  formData: FormData
+): Promise<PetActionState> {
+  const result = await insertPet(formData);
+  if ("error" in result) return { error: result.error };
+  redirect(`/reportes/nuevo?pet=${result.id}`);
 }
 
 export async function updatePet(

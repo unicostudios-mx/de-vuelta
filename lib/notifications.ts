@@ -1,13 +1,13 @@
 import "server-only";
 
 import { serverEnv } from "@/lib/env";
+import { SITE_URL } from "@/lib/site";
 
 // Envíos push vía OneSignal. Todo aquí es fire-and-forget: una falla de
 // notificación jamás debe tumbar la creación de un reporte o avistamiento
 // (el flujo crítico es la base de datos, el push es amplificación).
 
 const ONESIGNAL_APP_ID = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-const SITE_URL = "https://de-vuelta.vercel.app";
 
 type PushPayload = {
   headings: string;

@@ -7,6 +7,8 @@ import { ResolveReportButton } from "@/components/resolve-report-button";
 import { MatchBadge } from "@/components/match-badge";
 import { MatchReview } from "@/components/match-review";
 import { resolveReport, confirmMatch, rejectMatch } from "@/app/reportes/actions";
+import { ShareReport } from "@/components/share-report";
+import { SITE_URL } from "@/lib/site";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
@@ -18,10 +20,13 @@ const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" 
 
 export default async function ReporteDetallePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ nuevo?: string }>;
 }) {
   const { id } = await params;
+  const { nuevo } = await searchParams;
   const supabase = await createClient();
   // RLS: solo el dueño del reporte lo puede ver — ajeno o inexistente → 404.
   const { data: report } = await supabase
@@ -60,6 +65,40 @@ export default async function ReporteDetallePage({
         </h1>
         <ReportStatusBadge status={report.status} />
       </div>
+
+      {report.status === "active" && (
+        <section
+          className={
+            nuevo
+              ? "mb-6 rounded-xl border border-primary/30 bg-accent p-4"
+              : "mb-6 rounded-xl border border-border bg-card p-4"
+          }
+        >
+          {nuevo ? (
+            <>
+              <h2 className="text-lg font-semibold text-foreground">
+                Reporte publicado. Ahora, a difundirlo.
+              </h2>
+              <p className="mb-4 mt-1 text-sm text-muted-foreground">
+                Ya les avisamos a los vecinos con notificaciones activas. Lo
+                que más ayuda en las primeras horas: mandarlo a los grupos de
+                WhatsApp de tu colonia y pegar carteles cerca de donde se
+                perdió. El link muestra solo una zona aproximada, nunca el
+                punto exacto.
+              </p>
+            </>
+          ) : (
+            <h2 className="mb-3 text-base font-semibold text-foreground">
+              Difunde el reporte
+            </h2>
+          )}
+          <ShareReport
+            url={`${SITE_URL}/perdidos/${report.id}`}
+            petName={report.pets?.name ?? "mi mascota"}
+            posterHref={`/perdidos/${report.id}/cartel`}
+          />
+        </section>
+      )}
 
       {report.pets?.photo_urls?.[0] && (
         <Image
