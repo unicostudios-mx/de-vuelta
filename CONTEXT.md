@@ -106,7 +106,7 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 | 4 | Reportar avistamiento | ✅ Completa — lado público con ubicación aproximada + flujo de vecinos, verificada end-to-end |
 | 5 | Notificaciones geográficas | ✅ Completa — push OneSignal (broadcast BJ + dirigido al dueño), notificación real entregada y verificada en producción |
 | 6 | Matching (manual + IA) | ✅ Completa — score de Claude vision por avistamiento + confirmar/descartar, verificada en producción |
-| 7 | Capa comunitaria + adopción curada | 🔄 Piloto construido (aliados + adopción curada + rescate) — migración 0008 pendiente de aplicar y verificar end-to-end; feed por colonia, perfiles públicos y 7c diferidos |
+| 7 | Capa comunitaria + adopción curada | ✅ Piloto completo y verificado en producción (aliados + adopción curada + rescate); feed por colonia, perfiles públicos y 7c diferidos |
 | 8 | Sostenibilidad (pagos y patrocinios) | Pendiente |
 | 9 | Lanzamiento del piloto en BJ | Pendiente |
 | 10 | Marketplace abierto de adopción (condicional) | Pendiente |
@@ -251,6 +251,10 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 - 2026-11-28: El rojo de urgencia NO se usa en rescate (regla de `docs/brand.md`: exclusivo de "Perdido" activo)
 - 2026-11-28: Límites nuevos en `lib/rate-limit.ts`: 5 reportes de rescate/hora (cada uno es un push a todos los aliados) y 5 solicitudes de adopción/día por persona
 
+- 2026-11-28: Supabase se mudó a una cuenta nueva (proyecto `cfjlnamzhpusmnpkuelf`): el original quedó pausado por inactividad y no se pudo reactivar por el límite de 2 proyectos Free por organización. El respaldo no traía filas, así que la base se recreó desde las migraciones. El host de imágenes ahora sale de `NEXT_PUBLIC_SUPABASE_URL` en `next.config.ts`
+- 2026-11-28: Migración 0009 — el proyecto nuevo no otorga privilegios de tabla por default a los roles de la API; sin ellos Postgres niega antes de evaluar RLS. Ahora se otorgan explícitamente en el repo, con default privileges para tablas futuras (sin `anon`: lo público va por views)
+- 2026-11-28: Fase 7 verificada en producción con un refugio de prueba y dos cuentas: publicar con foto, "Me interesa" + push al refugio, "Adopción concretada" retira al animal + aviso a quien pidió, rescate + push a aliados + "Lo atiendo yo"
+
 ## 12. Archivos clave creados en Fase 0
 
 - `data/benito-juarez.geojson` — polígono oficial BJ (464 puntos, CVEGEO 09014)
@@ -368,6 +372,7 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 
 ## 19. Archivos clave creados en Fase 7 (piloto)
 
+- `supabase/migrations/0009_api_role_grants.sql` — privilegios de tabla explícitos para `anon`/`authenticated`/`service_role`
 - `supabase/migrations/0008_partners_adoption_rescue.sql` — columnas nuevas, `adoption_requests`, `rescue_cases`, views públicas, funciones `*_nearby`, RLS + grants por columna, buckets `adoption-photos` y `rescue-photos`
 - `docs/partners-howto.md` — cómo dar de alta un aliado a mano y vincularle una cuenta
 - `lib/geo/near.ts` — parseo/validación del filtro "cerca de ti"; `lib/partner.ts` — `getCurrentPartner()`; `lib/labels.ts` — etiquetas en español compartidas

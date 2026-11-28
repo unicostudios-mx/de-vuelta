@@ -5,6 +5,24 @@ Revisa esto antes de perder tiempo redescubriéndolo.
 
 ## Supabase
 
+### "permission denied for table X" con RLS bien escrito
+
+Proyectos de Supabase creados desde fines de 2026 no otorgan privilegios
+de tabla a `anon`/`authenticated`/`service_role` sobre tablas nuevas de
+`public`. RLS solo filtra filas DESPUÉS de que el rol tiene el privilegio:
+sin `grant`, Postgres niega antes y ninguna policy importa. Afecta también
+al admin client (`service_role` salta RLS, no los privilegios).
+
+Diagnóstico en una línea:
+`select has_table_privilege('authenticated', 'public.pets', 'select');`
+
+Arreglo: migración 0009 (grants explícitos + default privileges). Ojo al
+escribir grants: un `grant update on tabla` deshace un `grant update
+(columna)` previo — hay que repetir el `revoke` + grant por columna.
+
+Las pruebas locales con stubs NO lo detectaron porque el stub daba default
+privileges amplios. El stub correcto no debe darlos.
+
 ### "Legacy API keys are disabled" (401) al hacer signUp/signIn
 
 Aunque el dashboard (Settings → API Keys → pestaña "Legacy anon,
