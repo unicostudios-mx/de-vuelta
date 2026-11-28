@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
 import { notifyNewReport } from "@/lib/notifications";
+import { insertPet } from "@/lib/pets";
 
 export type ReportActionState = { error: string | null };
 
@@ -23,23 +24,23 @@ const createReportSchema = z.object({
   reward: z.coerce.number().min(0, "La recompensa no puede ser negativa").optional(),
 });
 
-export async function createReport(
-  prevState: ReportActionState,
-  formData: FormData
-): Promise<ReportActionState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "Tu sesión expiró. Vuelve a iniciar sesión." };
+type ReportFields = Omit<z.infer<typeof createReportSchema>, "petId">;
 
+/**
+ * Valida lo que describe la pérdida (dónde, cuándo, señas, recompensa).
+ * Va antes de crear nada: el reporte exprés no debe dejar una mascota
+ * huérfana porque el punto quedó fuera de la alcaldía.
+ */
+function parseReportFields(
+  formData: FormData
+): { error: string } | { data: ReportFields } {
   const raw = Object.fromEntries(formData);
   if (raw.lat === "" || raw.lng === "") {
     return { error: "Marca en el mapa dónde la viste por última vez." };
   }
   if (raw.reward === "") delete raw.reward;
 
-  const parsed = createReportSchema.safeParse(raw);
+  const parsed = createReportSchema.omit({ petId: true }).safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   // Invariante geográfico del proyecto: la validación del cliente es solo
@@ -47,17 +48,26 @@ export async function createReport(
   if (!isInBenitoJuarez(parsed.data.lat, parsed.data.lng)) {
     return { error: "La ubicación debe estar dentro de Benito Juárez." };
   }
+  return { data: parsed.data };
+}
 
+/** Inserta el reporte, avisa a los vecinos y lleva al dueño a difundirlo. */
+async function publishReport(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  petId: string,
+  fields: ReportFields
+): Promise<ReportActionState> {
   const { data: created, error } = await supabase
     .from("lost_reports")
     .insert({
-      pet_id: parsed.data.petId,
-      reporter_id: user.id,
-      last_seen_lat: parsed.data.lat,
-      last_seen_lng: parsed.data.lng,
-      last_seen_at: parsed.data.lastSeenAt.toISOString(),
-      notes: parsed.data.notes || null,
-      reward_amount: parsed.data.reward ?? null,
+      pet_id: petId,
+      reporter_id: userId,
+      last_seen_lat: fields.lat,
+      last_seen_lng: fields.lng,
+      last_seen_at: fields.lastSeenAt.toISOString(),
+      notes: fields.notes || null,
+      reward_amount: fields.reward ?? null,
     })
     .select("id, pets(name, species, color)")
     .single();
@@ -80,6 +90,62 @@ export async function createReport(
   // Directo al reporte con el panel de "¿y ahora qué?": lo primero que
   // sirve después de publicar es difundirlo.
   redirect(`/reportes/${created.id}?nuevo=1`);
+}
+
+export async function createReport(
+  prevState: ReportActionState,
+  formData: FormData
+): Promise<ReportActionState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión expiró. Vuelve a iniciar sesión." };
+
+  const petId = createReportSchema.shape.petId.safeParse(formData.get("petId"));
+  if (!petId.success) return { error: petId.error.issues[0].message };
+
+  const fields = parseReportFields(formData);
+  if ("error" in fields) return fields;
+
+  return publishReport(supabase, user.id, petId.data, fields.data);
+}
+
+/**
+ * Reporte exprés: para quien perdió a su mascota sin tenerla registrada.
+ * Un solo envío crea la mascota (con foto) y su reporte. Primero se valida
+ * el reporte, después se crea la mascota y al final el reporte.
+ */
+export async function createExpressReport(
+  prevState: ReportActionState,
+  formData: FormData
+): Promise<ReportActionState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión expiró. Vuelve a iniciar sesión." };
+
+  const fields = parseReportFields(formData);
+  if ("error" in fields) return fields;
+
+  // `notes` es del reporte; la mascota se crea sin descripción para no
+  // duplicar el texto (el dueño puede completarla después).
+  const petData = new FormData();
+  for (const key of ["name", "species", "breed", "color"]) {
+    petData.set(key, String(formData.get(key) ?? ""));
+  }
+  for (const photo of formData.getAll("photos")) petData.append("photos", photo);
+
+  const pet = await insertPet(petData);
+  if ("error" in pet) return { error: pet.error };
+
+  const result = await publishReport(supabase, user.id, pet.id, fields.data);
+  // publishReport solo regresa si falló (si no, redirige). La mascota ya
+  // quedó guardada: el reintento normal la ofrece en la lista.
+  return {
+    error: `${result.error} ${String(formData.get("name"))} ya quedó registrada; recarga la página y publica el reporte desde ahí.`,
+  };
 }
 
 /**
