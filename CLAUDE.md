@@ -76,7 +76,7 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
   `/perdidos/comunidad/[id]`. Moderadores = filas en `moderators`
   (`whatsapp_phone` es la lista de remitentes autorizados; alta a mano).
   Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
-- **Siguiente**: Fase 8 (sostenibilidad). Antes del piloto real: SMTP propio.
+- **Siguiente**: Fase 8 (sostenibilidad). SMTP propio ya listo (2026-11-28).
 
 ## Comandos
 
@@ -183,18 +183,14 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
 
 ## Pendientes conocidos
 
-- **BLOQUEADOR del piloto — SMTP propio**: en el proyecto nuevo
-  (2026-11-28) "Confirm email" está APAGADO y la plantilla de correo en
-  español NO se ha rehecho. Antes del piloto: SMTP propio, plantilla
-  (ver troubleshooting/update-log del 2026-08-21) y encenderlo. Contexto
-  original: en el proyecto viejo estaba encendido, pero usaba el SMTP integrado de
-  Supabase, limitado a **2 correos/hora** y con el campo no editable en
-  plan Free. Es decir: hoy la app admite 2 registros por hora. Hace falta
-  SMTP propio (Resend) antes de abrir a usuarios reales; el dominio ya
-  existe, pasos en `docs/domain-setup.md` → "Correo propio con Resend". El
-  dashboard mismo lo advierte: "not meant to be used for production apps".
-  Las cuentas de prueba NO se ven afectadas: se crean con la Admin API y
-  `email_confirm: true`, que se salta el mailer.
+- ~~BLOQUEADOR del piloto — SMTP propio~~: RESUELTO (2026-11-28). Resend
+  con dominio `de-vuelta.mx` verificado, SMTP propio en Supabase
+  (`no-responder@de-vuelta.mx`), límite de correos subido a 100/hora
+  (Resend gratis: 100/día), plantilla "Confirm signup" en español
+  (fuente: carpeta del proyecto `ux/correos/confirmar-registro.html`;
+  el link pasa por `/auth/confirm` con `token_hash`) y "Confirm email"
+  encendido. Registro real por formulario probado por Nico. Si se agrega
+  recuperación de contraseña o magic link, hacerles plantilla también.
 - ~~Vistazo visual humano a los mapas~~: HECHO (2026-08-20) vía Claude in
   Chrome, que sí compone el canvas (el panel de navegador de Claude Code
   no). Ambos mapas correctos: `/perdidos` con pines rojos y popup
