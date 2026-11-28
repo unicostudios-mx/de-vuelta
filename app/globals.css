@@ -79,6 +79,16 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Tailwind v4 pinta los bordes con currentColor por default: sin esto,
+   cualquier `border` sin color (las Card, por ejemplo) sale casi negro. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
 @page {
   size: letter;
   margin: 10mm;
