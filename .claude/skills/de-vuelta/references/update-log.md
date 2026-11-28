@@ -456,3 +456,19 @@ fijo en móvil. Siguiente recomendado: paquete B (emergencia y difusión).
 
 Gotcha: el layout ya no consulta `partners` en cada request; el panel de
 aliado se enlaza desde `/cuenta`.
+
+## 2026-11-28 — UX paquete B (emergencia y difusión)
+
+Nico pidió que Claude haga todos los merges. Paquete B: home con "Perdí a
+mi mascota" / "Vi una mascota perdida" arriba; si no hay mascota
+registrada, `/mascotas/nueva?para=reporte` guarda y sigue a
+`/reportes/nuevo?pet=…`; tras publicar, `createReport` redirige a
+`/reportes/[id]?nuevo=1` con panel para difundir; compartir (Web Share o
+WhatsApp), imagen OG por reporte, cartel con QR (dependencia `qrcode`) y
+"Usar mi ubicación actual" en `LocationPicker`. `SITE_URL` vive en
+`lib/site.ts` (antes duplicado en `lib/notifications.ts`).
+
+Gotcha: para probar local sin Supabase sirve un mock de PostgREST en
+`localhost` (responde `active_reports_public`), pero `next/image` rechaza
+hosts locales: las fotos salen rotas solo en esa prueba.
+Pendiente (decisión de Nico): reporte exprés en una sola pantalla.

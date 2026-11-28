@@ -1,40 +1,59 @@
 import Link from "next/link";
+import { HandHeart, Heart, Search, Siren, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <main className="flex min-h-[75vh] flex-col items-center justify-center px-4 py-12 text-center md:px-6 md:py-16">
-      <h1 className="text-4xl font-bold tracking-tight text-primary mb-6">
-        De Vuelta
-      </h1>
+    <main className="mx-auto flex max-w-2xl flex-col items-center px-4 py-10 text-center md:px-6 md:py-16">
+      <h1 className="mb-3 text-4xl font-bold tracking-tight text-primary">De Vuelta</h1>
+      <p className="mb-8 max-w-md text-lg leading-snug text-foreground">
+        Cuando una mascota se pierde en Benito Juárez, toda la colonia la busca.
+      </p>
 
-      <p className="max-w-prose text-base leading-relaxed text-foreground mb-8">
+      {/* Las dos emergencias primero: quien llega aquí con prisa es el
+          dueño que la acaba de perder o el vecino que la acaba de ver. */}
+      <div className="grid w-full max-w-md gap-3 sm:grid-cols-2">
+        <Button asChild size="lg" variant="destructive" className="h-14 text-base md:h-12">
+          <Link href="/reportes/nuevo">
+            <Siren aria-hidden="true" />
+            Perdí a mi mascota
+          </Link>
+        </Button>
+        <Button asChild size="lg" className="h-14 text-base md:h-12">
+          <Link href="/perdidos">
+            <Search aria-hidden="true" />
+            Vi una mascota perdida
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-8 grid w-full max-w-md gap-2 text-left sm:max-w-none sm:grid-cols-3">
+        {[
+          { href: "/adopcion", label: "En adopción cerca de ti", Icon: Heart },
+          { href: "/rescates/nuevo", label: "Vi un animal que necesita ayuda", Icon: HandHeart },
+          { href: "/aliados", label: "Veterinarias y refugios aliados", Icon: Stethoscope },
+        ].map(({ href, label, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground hover:border-primary"
+          >
+            <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </div>
+
+      <p className="mt-12 max-w-prose text-sm leading-relaxed text-muted-foreground">
         Cada año, miles de mascotas se pierden en la ciudad. Sus dueños publican
         en grupos de WhatsApp, pegan carteles, llaman a veterinarias — solos,
         con el tiempo en contra. De Vuelta existe porque el barrio tiene el
         poder de cambiar eso. Un avistamiento a tiempo, un vecino que sube una
         foto, una veterinaria que avisa: la red ya está aquí. Solo faltaba
-        conectarla. Cuando una mascota se pierde en Benito Juárez, toda la
-        colonia trabaja para traerla de vuelta.
+        conectarla.
       </p>
 
-      <Button asChild size="lg" className="mb-4 w-full max-w-sm sm:w-auto sm:max-w-none">
-        <Link href="/perdidos">Ver mascotas perdidas en Benito Juárez</Link>
-      </Button>
-
-      <div className="mb-6 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
-        <Button asChild variant="outline">
-          <Link href="/adopcion">En adopción cerca de ti</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/rescates/nuevo">Vi un animal que necesita ayuda</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/aliados">Veterinarias y refugios aliados</Link>
-        </Button>
-      </div>
-
-      <p className="text-sm text-muted-foreground">
+      <p className="mt-6 text-xs text-muted-foreground">
         Piloto en Alcaldía Benito Juárez, CDMX
       </p>
     </main>

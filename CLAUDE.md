@@ -125,6 +125,12 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   íconos de `lucide-react` (no emojis funcionales). Los PNG de
   `public/icons/` se generan desde `icon.svg` (render con Playwright); si
   cambia el ícono, regenerarlos.
+- **Difusión de reportes**: `components/share-report.tsx` (Web Share o
+  WhatsApp + copiar link) en `/perdidos/[id]` y `/reportes/[id]`; imagen
+  OG por reporte en `app/perdidos/[id]/opengraph-image.tsx` (Satori solo
+  decodifica JPEG/PNG: otras fotos salen sin imagen, a propósito); cartel
+  imprimible con QR en `/perdidos/[id]/cartel`. Todo usa la view pública y
+  apunta a `SITE_URL` (`lib/site.ts`), nunca al dominio de una preview.
 
 ## Reglas del proyecto
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LocateFixed, LoaderCircle } from "lucide-react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { publicEnv } from "@/lib/env";
+import { Button } from "@/components/ui/button";
 import { isInBenitoJuarez, getBenitoJuarezPolygon } from "@/lib/geo/validate-bj";
 
 // Centro aproximado de la Alcaldía Benito Juárez.
@@ -34,8 +36,46 @@ export function LocationPicker({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const placeRef = useRef<((lngLat: mapboxgl.LngLat) => void) | null>(null);
   const [coords, setCoords] = useState<Coords | null>(initial ?? null);
   const [outsideWarning, setOutsideWarning] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  // En la calle, con la mascota recién perdida, encontrar tu esquina en un
+  // mapa a zoom de alcaldía cuesta. El GPS del teléfono lo resuelve en un
+  // toque; el punto se puede ajustar después tocando el mapa.
+  const useMyLocation = () => {
+    setGeoError(null);
+    if (!navigator.geolocation) {
+      setGeoError("Tu navegador no comparte ubicación. Toca el mapa para marcarla.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { latitude: lat, longitude: lng } = pos.coords;
+        if (!isInBenitoJuarez(lat, lng)) {
+          setGeoError(
+            "Tu ubicación está fuera de Benito Juárez. Toca el mapa para marcar el punto."
+          );
+          return;
+        }
+        const lngLat = new mapboxgl.LngLat(lng, lat);
+        placeRef.current?.(lngLat);
+        mapRef.current?.flyTo({ center: lngLat, zoom: 16 });
+        setOutsideWarning(false);
+        setCoords({ lat, lng });
+      },
+      () => {
+        setLocating(false);
+        setGeoError("No pudimos obtener tu ubicación. Toca el mapa para marcarla.");
+      },
+      { enableHighAccuracy: true, timeout: 10_000 }
+    );
+  };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -48,6 +88,7 @@ export function LocationPicker({
       zoom: initial ? 15 : 12.5,
     });
 
+    mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
     map.on("load", () => {
@@ -79,6 +120,8 @@ export function LocationPicker({
       }
     };
 
+    placeRef.current = placeMarker;
+
     if (initial) placeMarker(new mapboxgl.LngLat(initial.lng, initial.lat));
 
     const extraMarkers = markers.map((m) =>
@@ -103,6 +146,8 @@ export function LocationPicker({
     return () => {
       extraMarkers.forEach((m) => m.remove());
       markerRef.current = null;
+      mapRef.current = null;
+      placeRef.current = null;
       map.remove();
     };
     // El mapa se monta una sola vez; initial/readOnly no cambian en vivo.
@@ -111,6 +156,22 @@ export function LocationPicker({
 
   return (
     <div className="space-y-2">
+      {!readOnly && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={useMyLocation}
+          disabled={locating}
+          className="w-full"
+        >
+          {locating ? (
+            <LoaderCircle className="animate-spin" aria-hidden="true" />
+          ) : (
+            <LocateFixed aria-hidden="true" />
+          )}
+          {locating ? "Buscando tu ubicación…" : "Usar mi ubicación actual"}
+        </Button>
+      )}
       <div
         ref={containerRef}
         className="h-72 w-full rounded-md border border-border"
@@ -123,6 +184,7 @@ export function LocationPicker({
               ? "Ubicación marcada. Puedes ajustarla con otro clic."
               : hint}
           </p>
+          {geoError && <p className="text-sm text-destructive">{geoError}</p>}
           {outsideWarning && (
             <p className="text-sm text-destructive">
               La ubicación debe estar dentro de Benito Juárez.

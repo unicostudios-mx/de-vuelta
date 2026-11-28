@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ReportForm } from "@/components/report-form";
+import { Button } from "@/components/ui/button";
 
 export default async function NuevoReportePage({
   searchParams,
@@ -22,13 +23,16 @@ export default async function NuevoReportePage({
       </p>
 
       {!pets || pets.length === 0 ? (
-        <p className="text-muted-foreground">
-          Primero necesitas registrar a tu mascota.{" "}
-          <Link href="/mascotas/nueva" className="text-primary underline">
-            Regístrala aquí
-          </Link>{" "}
-          y luego vuelve para crear el reporte.
-        </p>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="mb-4 text-sm text-foreground">
+            Primero registra a tu mascota con una foto y sus señas. Toma un
+            par de minutos y al terminar te traemos aquí para publicar el
+            reporte.
+          </p>
+          <Button asChild variant="destructive" className="w-full">
+            <Link href="/mascotas/nueva?para=reporte">Registrar a mi mascota</Link>
+          </Button>
+        </div>
       ) : (
         <ReportForm pets={pets} defaultPetId={pet} />
       )}

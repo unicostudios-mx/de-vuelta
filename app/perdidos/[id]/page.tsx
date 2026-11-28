@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -5,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { LocationPicker } from "@/components/location-picker";
 import { formatRelative } from "@/lib/labels";
+import { ShareReport } from "@/components/share-report";
+import { SITE_URL } from "@/lib/site";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
@@ -23,6 +26,37 @@ const SPECIES_LABELS: Record<string, string> = {
   rodent: "Roedor",
   other: "Otro",
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: report } = await supabase
+    .from("active_reports_public")
+    .select("pet_name, species, breed, color")
+    .eq("id", id)
+    .maybeSingle();
+  if (!report) return { title: "Reporte no disponible — De Vuelta" };
+
+  const title = `Se busca a ${report.pet_name} — De Vuelta`;
+  const description = [
+    SPECIES_LABELS[report.species ?? ""] ?? report.species,
+    report.breed,
+    report.color,
+  ]
+    .filter(Boolean)
+    .concat("Perdida en Benito Juárez. Si la viste, avisa al dueño desde aquí.")
+    .join(" · ");
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "article", locale: "es_MX" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function PerdidoDetallePage({
   params,
@@ -119,6 +153,20 @@ export default async function PerdidoDetallePage({
       <p className="mb-6 text-xs text-muted-foreground">
         Ubicación aproximada (~300 m) por privacidad del dueño.
       </p>
+
+      <section className="mb-6 rounded-xl border border-border bg-card p-4">
+        <h2 className="mb-1 text-base font-semibold text-foreground">
+          ¿No la has visto? Igual puedes ayudar
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Compártelo en el grupo de tu colonia o pega un cartel en tu calle.
+        </p>
+        <ShareReport
+          url={`${SITE_URL}/perdidos/${id}`}
+          petName={report.pet_name ?? "esta mascota"}
+          posterHref={`/perdidos/${id}/cartel`}
+        />
+      </section>
 
       {/* En móvil el botón queda fijo sobre la barra de pestañas: quien
           reconoce a la mascota no debería tener que bajar hasta el final. */}

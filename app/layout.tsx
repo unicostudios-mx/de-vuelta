@@ -3,10 +3,13 @@ import Link from "next/link";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/bottom-nav";
+import { SITE_URL } from "@/lib/site";
 import { PushInit } from "@/components/push-init";
 import { SwRegister } from "@/components/sw-register";
 
 export const metadata: Metadata = {
+  // Base para las URLs absolutas de og:image: siempre producción.
+  metadataBase: new URL(SITE_URL),
   title: "De Vuelta",
   description:
     "Red hiperlocal para reunir mascotas perdidas con sus dueños en la Alcaldía Benito Juárez, CDMX.",
@@ -55,7 +58,7 @@ export default async function RootLayout({
   return (
     <html lang="es-MX">
       <body>
-        <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <header className="sticky top-0 z-30 print:hidden border-b border-border bg-background/95 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-6 px-4 md:px-6">
             <Link href="/" className="text-lg font-bold text-primary">
               De Vuelta
@@ -102,7 +105,7 @@ export default async function RootLayout({
         </header>
         {/* El padding inferior deja libre el espacio de la barra de pestañas
             (56 px + el área segura del iPhone) para que no tape contenido. */}
-        <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
           {children}
         </div>
         <BottomNav signedIn={!!user} />
