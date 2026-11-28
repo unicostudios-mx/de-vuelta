@@ -131,8 +131,24 @@ export default async function Image({ params }: { params: Promise<{ id: string }
                 fontWeight: 800,
                 color: TEAL,
                 marginTop: 18,
+                alignItems: "center",
               }}
             >
+              <svg
+                width="40"
+                height="40"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={TEAL}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ marginRight: 12 }}
+              >
+                <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+                <path d="M4 4v4.5h4.5" />
+                <circle cx="12" cy="12" r="2.2" fill={TEAL} stroke="none" />
+              </svg>
               De Vuelta · Benito Juárez
             </div>
           </div>

@@ -99,3 +99,15 @@
 ---
 
 > **Nota:** Manifiesto actualizado con el nombre definitivo "De Vuelta" (2026-04-28).
+
+
+---
+
+## Identidad visual: Jacaranda (elegida 2026-11-28)
+
+Elegida entre tres propuestas (https://claude.ai/artifact/VM9rrLdBj3gEzGG8ZTV64j).
+
+- **Símbolo**: una flecha que da la vuelta y regresa al punto de partida (la casa). Reemplaza la huella genérica en el header, el ícono de la app, el cartel y la imagen para compartir. Código: `components/logo.tsx`.
+- **Tipografía**: Bricolage Grotesque (títulos, marca, nombres de mascota) + Inter (todo lo demás), servidas con `next/font`.
+- **Acento comunitario — Jacaranda `#6D4BB8`** (fondo suave `#F1ECFB`): el lila de las jacarandas que florean en las calles de Benito Juárez. Va solo en la parte comunitaria (adopción, aliados, casos resueltos) para separarla del modo emergencia. 6.3:1 sobre blanco, 5.4:1 sobre su fondo suave.
+- **Sin cambios**: teal `#0F766E` para acciones y marca; rojo `#DC2626` solo para "Perdido"; verde `#15803D` para éxito.
