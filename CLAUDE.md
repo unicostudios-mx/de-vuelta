@@ -128,7 +128,7 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   `#6D4BB8`/`#F1ECFB`: solo adopción, aliados y casos resueltos, nunca en
   botones principales). Fuentes: `font-sans` (Inter) y `font-display`
   (Bricolage Grotesque, títulos y marca) vía `next/font` en `lib/fonts.ts`.
-  Marca: `components/logo.tsx` (`Logo`, `LogoMark`). Identidad completa en
+  Marca: `components/logo.tsx` (`Logo`, `LogoMark`: casa con perro y flecha jacaranda, versión simplificada; la completa con gato está en `public/icons/icon.svg`). Identidad completa en
   `docs/brand.md` → "Identidad visual: Jacaranda". Usar clases de token (`text-primary`), no hex
   arbitrarios (excepción: colores de Mapbox, que no leen CSS).
 - **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas,

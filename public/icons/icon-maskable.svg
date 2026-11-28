@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- De Vuelta — icono maskable: el contenido vive dentro del 80% central (zona segura) -->
-  <rect width="512" height="512" fill="#0F766E"/>
-  <g transform="translate(124 124) scale(11)" fill="none" stroke="#F9FAFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 12a8 8 0 1 0 2.4-5.7"/>
-    <path d="M4 4v4.5h4.5"/>
-    <circle cx="12" cy="12" r="2.2" fill="#F9FAFB" stroke="none"/>
-  </g>
-</svg>
+<rect width="512" height="512" rx="0" fill="#0F766E"/><g transform="translate(112 112) scale(0.5625)">
+<defs><clipPath id="in"><path d="M156 296 V176 L256 104 L356 176 V296 A100 100 0 0 1 156 296 Z"/></clipPath></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
+<path stroke="#fff" d="M64 214 L256 74 L448 214 M386 164 V196 M126 164 V296 A130 130 0 0 0 164 388"/>
+<path stroke="#C9B8F2" d="M164 388 A130 130 0 0 0 386 296 V262"/></g>
+<path fill="#C9B8F2" stroke="#C9B8F2" stroke-width="12" stroke-linejoin="round" d="M386 214 L422 266 L350 266 Z"/>
+<g clip-path="url(#in)"><g fill="#fff"><path d="M178 470 C170 384 172 304 190 246 C200 190 228 156 262 156 C284 156 300 168 308 184 L330 190 C346 194 352 206 348 218 C344 230 334 234 320 234 L298 236 C288 246 280 260 274 276 C262 316 258 390 260 470 Z"/></g><path fill="#fff" stroke="#0F766E" stroke-width="8" stroke-linejoin="round" d="M234 174 C212 180, 202 212, 206 240 C210 256, 228 256, 232 242 C242 220, 244 194, 240 178 Z"/><circle cx="284" cy="190" r="7" fill="#0F766E"/>
+<g fill="none" stroke="#0F766E" stroke-width="20" stroke-linejoin="round"><path d="M282 300 L285 262 L306 284 Z M334 300 L331 262 L310 284 Z"/><circle cx="308" cy="306" r="28"/><path d="M280 330 C270 372, 270 412, 274 470 H372 C372 410, 360 360, 338 328 Z"/></g><g fill="#fff"><path d="M282 300 L285 262 L306 284 Z M334 300 L331 262 L310 284 Z"/><circle cx="308" cy="306" r="28"/><path d="M280 330 C270 372, 270 412, 274 470 H372 C372 410, 360 360, 338 328 Z"/></g></g>
+</g></svg>
