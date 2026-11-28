@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentPartner } from "@/lib/partner";
 import { LogoutButton } from "@/components/logout-button";
 import { PushInit } from "@/components/push-init";
 import { SwRegister } from "@/components/sw-register";
@@ -42,17 +43,24 @@ export default async function RootLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const partner = user ? await getCurrentPartner(supabase, user.id) : null;
 
   return (
     <html lang="es-MX">
       <body>
-        <header className="flex items-center justify-between border-b border-border px-6 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border px-6 py-4">
           <Link href="/" className="font-bold text-primary">
             De Vuelta
           </Link>
-          <nav className="flex items-center gap-4 text-sm">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <Link href="/perdidos" className="text-foreground hover:text-primary">
               Perdidos
+            </Link>
+            <Link href="/adopcion" className="text-foreground hover:text-primary">
+              Adopción
+            </Link>
+            <Link href="/aliados" className="text-foreground hover:text-primary">
+              Aliados
             </Link>
             {user ? (
               <>
@@ -62,6 +70,14 @@ export default async function RootLayout({
                 <Link href="/reportes" className="text-foreground hover:text-primary">
                   Reportes
                 </Link>
+                <Link href="/rescates" className="text-foreground hover:text-primary">
+                  Rescate
+                </Link>
+                {partner && (
+                  <Link href="/aliado" className="font-medium text-primary hover:underline">
+                    Panel de aliado
+                  </Link>
+                )}
                 <LogoutButton />
               </>
             ) : (

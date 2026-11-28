@@ -23,11 +23,14 @@ export function LocationPicker({
   initial,
   readOnly = false,
   markers = [],
+  hint = "Toca el mapa donde la viste por última vez.",
 }: {
   initial?: Coords;
   readOnly?: boolean;
   /** Pins secundarios (teal), p. ej. avistamientos sobre el pin original. */
   markers?: Coords[];
+  /** Texto de ayuda mientras no hay punto marcado. */
+  hint?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
@@ -118,7 +121,7 @@ export function LocationPicker({
           <p className="text-sm text-muted-foreground">
             {coords
               ? "Ubicación marcada. Puedes ajustarla con otro clic."
-              : "Toca el mapa donde la viste por última vez."}
+              : hint}
           </p>
           {outsideWarning && (
             <p className="text-sm text-destructive">

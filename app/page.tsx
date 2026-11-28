@@ -18,9 +18,21 @@ export default function Home() {
         colonia trabaja para traerla de vuelta.
       </p>
 
-      <Button asChild size="lg" className="mb-6">
+      <Button asChild size="lg" className="mb-4">
         <Link href="/perdidos">Ver mascotas perdidas en Benito Juárez</Link>
       </Button>
+
+      <div className="mb-6 flex flex-wrap justify-center gap-3">
+        <Button asChild variant="outline">
+          <Link href="/adopcion">En adopción cerca de ti</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/rescates/nuevo">Vi un animal que necesita ayuda</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/aliados">Veterinarias y refugios aliados</Link>
+        </Button>
+      </div>
 
       <p className="text-sm text-muted-foreground">
         Piloto en Alcaldía Benito Juárez, CDMX

@@ -43,9 +43,16 @@ explícito). Producción: `de-vuelta.vercel.app`.
   Rate limiting en `lib/rate-limit.ts`: 20 avisos/hora por vecino rechazan
   el envío; 8 análisis/hora por vecino y 25/hora por reporte solo saltan el
   score (el aviso se guarda y el dueño revisa a mano).
-- **Siguiente**: Fase 7 (capa comunitaria + adopción curada) — la fase más
-  grande del plan; leer el detalle en `CONTEXT.md` sección 7 antes de
-  empezar, tiene varias decisiones de producto abiertas.
+- **Fase 7 (piloto)**: 🔄 código listo, **migración 0008 SIN aplicar**
+  (el proyecto de Supabase estaba pausado el 2026-11-28). Alcance:
+  directorio de aliados (`/aliados`), adopción curada (`/adopcion` +
+  "Me interesa" → `adoption_requests` + push), casos de rescate
+  (`/rescates`) y panel del aliado (`/aliado`, en singular). "Cerca de ti"
+  = radio PostGIS desde un punto en la URL. Los aliados se dan de alta a
+  mano: `docs/partners-howto.md`. Diferido: feed por colonia, perfiles
+  públicos, historia continua (7c). Falta: aplicar 0008, regenerar
+  `types/database.ts` (hoy parchado a mano) y verificar end-to-end.
+- **Siguiente**: cerrar la verificación de Fase 7 y luego Fase 8.
 
 ## Comandos
 
@@ -73,9 +80,15 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   Regenerarlo tras cada migración. OJO: el CLI escupe avisos a stdout que se
   cuelan en la primera/última línea del archivo — revisarlas.
 - RLS: `users`/`pets` (0003), `lost_reports` (0004), `sightings` + view
-  pública (0005) y `matches` (0006) ya tienen políticas. Siguen **deny-all**
-  y sin usar: `notifications`, `partners`, `adoptable_pets`, `animal_stories`
-  — les toca en Fase 7.
+  pública (0005), `matches` (0006) y `partners`/`adoptable_pets`/
+  `adoption_requests`/`rescue_cases` (0008) ya tienen políticas. Siguen
+  **deny-all** y sin usar: `notifications`, `animal_stories`.
+- Superficies públicas de datos (views con permisos de owner):
+  `active_reports_public`, `partners_public`, `adoptable_pets_public`.
+  Nada más debe leerse sin sesión. `partners` NO se lee directo desde el
+  cliente salvo la fila propia del aliado (`lib/partner.ts`).
+- Cuenta de aliado = fila en `partners` con `user_id` y `active`. La
+  función SQL `current_partner_id()` es la base de todas sus policies.
 - shadcn/ui: base configurada (`components.json`, `lib/utils.ts`, tokens en
   `app/globals.css`). Agregar componentes con `npx shadcn add <x>` (funciona
   en local; en el entorno remoto de Claude la red lo bloquea).
@@ -90,6 +103,8 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 2. **Migraciones inmutables**: nunca editar una migración ya aplicada; crear
    la siguiente numerada. Mostrar el SQL al usuario antes de aplicarlo.
 3. **Privacidad**: ubicaciones exactas nunca se exponen públicamente.
+   Excepción deliberada: dirección de veterinarias y refugios (negocios).
+   Rescatistas (`type='rescue'`) y casos de rescate NO son excepción.
 4. UI en español mexicano; código y commits en inglés (conventional commits).
 5. Nunca commitear `.env.local` ni llaves; `SUPABASE_SERVICE_ROLE_KEY` es
    solo servidor.

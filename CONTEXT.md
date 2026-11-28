@@ -106,7 +106,7 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 | 4 | Reportar avistamiento | ✅ Completa — lado público con ubicación aproximada + flujo de vecinos, verificada end-to-end |
 | 5 | Notificaciones geográficas | ✅ Completa — push OneSignal (broadcast BJ + dirigido al dueño), notificación real entregada y verificada en producción |
 | 6 | Matching (manual + IA) | ✅ Completa — score de Claude vision por avistamiento + confirmar/descartar, verificada en producción |
-| 7 | Capa comunitaria + adopción curada | Pendiente |
+| 7 | Capa comunitaria + adopción curada | 🔄 Piloto construido (aliados + adopción curada + rescate) — migración 0008 pendiente de aplicar y verificar end-to-end; feed por colonia, perfiles públicos y 7c diferidos |
 | 8 | Sostenibilidad (pagos y patrocinios) | Pendiente |
 | 9 | Lanzamiento del piloto en BJ | Pendiente |
 | 10 | Marketplace abierto de adopción (condicional) | Pendiente |
@@ -131,6 +131,19 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 - Usuarios que ayudaron en cualquier punto reciben actualizaciones del caso
 - Timeline visible con cada hito
 
+**Alcance del piloto de Fase 7 (decidido 2026-11-28):** directorio de aliados
++ adopción curada con "Me interesa" + casos de rescate. Fuera del piloto: feed
+por colonia, perfil público de usuario y toda la 7c. Superficies:
+
+| Ruta | Quién | Qué |
+|------|-------|-----|
+| `/aliados` | público | Directorio con mapa, filtro por tipo y por radio |
+| `/adopcion`, `/adopcion/[id]` | público | Vitrina de animales de aliados activos |
+| `/adopcion/[id]/me-interesa` | con cuenta | Solicitud al refugio (nombre, teléfono, mensaje) |
+| `/solicitudes` | con cuenta | Estado de mis solicitudes |
+| `/rescates`, `/rescates/nuevo` | con cuenta | Reportar animal herido/callejero y ver mis reportes |
+| `/aliado` (singular) | cuenta de aliado | Panel: solicitudes, rescates abiertos, publicar/editar animales |
+
 ---
 
 ## 8. Esquema de datos (aplicado en Supabase — ver `supabase/migrations/0001` y `0002`)
@@ -144,6 +157,9 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 - `partners` — veterinarias y refugios aliados (verificados manualmente)
 - `adoptable_pets` — animales en adopción publicados por partners verificados
 - `animal_stories` — timeline del recorrido continuo de un animal
+- `adoption_requests` — solicitudes "Me interesa" (0008): quién, por cuál animal, contacto, estado
+- `rescue_cases` — animales heridos/callejeros reportados por vecinos (0008): ubicación exacta, estado, aliado que lo tomó
+- Views públicas (0008): `partners_public`, `adoptable_pets_public`; funciones `partners_nearby` / `adoptable_pets_nearby` (radio PostGIS)
 
 ---
 
@@ -224,6 +240,16 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 - 2026-08-20: Rate limiting con dos caracteres distintos a propósito: el techo de avistamientos por vecino (20/h) **rechaza** el envío y corre antes de subir la foto; los techos de análisis de IA (8/h por vecino, 25/h por reporte) solo **saltan el score** — el aviso se guarda, la fila de match se crea y el dueño revisa a mano. Degradar el lujo antes que negar la función. Ante un error de la consulta fallan en direcciones opuestas: el primero deja pasar (no silenciar a quien ayuda), el segundo bloquea (no regalar crédito de API)
 - 2026-08-19: El post-procesamiento del avistamiento (push + fila de match + visión) corre en `after()` de `next/server`, no antes de responder. Medido en producción: bloqueando eran **27 s** de spinner para el vecino; con `after()`, **4.7 s**. En una urgencia, 27 s se leen como "falló" y el vecino reenvía — avistamiento duplicado y segundo push al dueño
 - 2026-08-16: Gotcha Vercel: las env vars "Sensitive" NO bajan con `vercel env pull` (llegan vacías a `.env.local` por diseño) — afecta `SUPABASE_SERVICE_ROLE_KEY` y `ONESIGNAL_REST_API_KEY` en desarrollo local; en prod se inyectan bien en runtime
+- 2026-11-28: **Fase 7 se construye como piloto acotado**: adopción curada + directorio de aliados + casos de rescate. Sin feed por colonia ni perfiles públicos (no mueven la métrica del piloto: 1 adopción facilitada + aliados activos)
+- 2026-11-28: "Cerca de ti" = radio (1/2/3/5 km) desde un punto que elige el usuario (GPS o mapa), calculado con PostGIS. No hay colonias: el geojson es un solo polígono y `users.neighborhood` nunca se llena. El punto viaja solo en la URL, no se guarda
+- 2026-11-28: Los aliados se dan de alta A MANO en Supabase (ver `docs/partners-howto.md`); `partners.user_id` convierte una cuenta normal en cuenta de aliado. Sin panel de admin ni auto-registro: dar de alta ES la verificación
+- 2026-11-28: "Me interesa" = fila en `adoption_requests` que el aliado ve en `/aliado` + push OneSignal. Sin correo (SMTP topado a 2/h). El contacto (nombre, teléfono) viaja en la solicitud porque el aliado no puede leer `users`. La tabla `notifications` sigue sin escribirse: el historial in-app SON estas tablas
+- 2026-11-28: Rescate en tabla propia `rescue_cases`, no en `sightings` con `needs_help` (flujo B de la 0002): los avistamientos son inmutables y un rescate necesita estado y responsable. El flujo B de `sightings` queda sin usar
+- 2026-11-28: Privacidad de Fase 7 — (a) veterinarias y refugios muestran dirección exacta (son negocios); los rescatistas (`type='rescue'`) suelen operar desde su casa: sin dirección y con el punto anclado a la cuadrícula de ~300 m. (b) Los casos de rescate NO tienen superficie pública: la ubicación exacta la ven solo quien reportó y los aliados activos
+- 2026-11-28: Columnas que el cliente no debe tocar se protegen con grants por columna, no solo RLS: el aliado solo puede actualizar `adoption_requests.status` y `rescue_cases.(status, taken_by_partner_id, resolved_at)`. `adoption_requests.partner_id` y `pet_name` los fija un trigger desde el animal
+- 2026-11-28: Marcar una solicitud como `adopted` retira al animal de la vitrina (trigger) y fija `adopted_at`. Esa es la métrica "adopción facilitada": `select count(*) from adoption_requests where status = 'adopted'`
+- 2026-11-28: El rojo de urgencia NO se usa en rescate (regla de `docs/brand.md`: exclusivo de "Perdido" activo)
+- 2026-11-28: Límites nuevos en `lib/rate-limit.ts`: 5 reportes de rescate/hora (cada uno es un push a todos los aliados) y 5 solicitudes de adopción/día por persona
 
 ## 12. Archivos clave creados en Fase 0
 
@@ -339,3 +365,11 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 **Verificado en producción (2026-08-19):** misma perra distinto encuadre → **0.97**; perro claramente distinto → **0.02**; sin foto → sin score con revisión manual disponible. Negativos RLS: el vecino no lee los matches (0 filas), no puede alterarlos (0 filas afectadas) ni insertarlos (403). Tras mover el post-procesamiento a `after()`, reverificado: respuesta al vecino en **4.7 s** (antes 27 s) y el score sigue llegando — un avistamiento con foto de otro perro quedó en 0.02 segundos después de que el vecino ya tenía su confirmación.
 
 **Límite honesto de la verificación:** el caso positivo usó la misma foto original recortada, no dos fotografías genuinamente distintas del mismo animal. La precisión real con fotos de campo (otra luz, otro ángulo, el animal sucio o asustado) está sin medir y solo el piloto la va a decir.
+
+## 19. Archivos clave creados en Fase 7 (piloto)
+
+- `supabase/migrations/0008_partners_adoption_rescue.sql` — columnas nuevas, `adoption_requests`, `rescue_cases`, views públicas, funciones `*_nearby`, RLS + grants por columna, buckets `adoption-photos` y `rescue-photos`
+- `docs/partners-howto.md` — cómo dar de alta un aliado a mano y vincularle una cuenta
+- `lib/geo/near.ts` — parseo/validación del filtro "cerca de ti"; `lib/partner.ts` — `getCurrentPartner()`; `lib/labels.ts` — etiquetas en español compartidas
+- `components/near-filter.tsx` (carga `mapbox-gl` solo si se abre el mapa), `components/places-map.tsx`, `components/interest-form.tsx`, `components/rescue-form.tsx`, `components/adoptable-pet-form.tsx`, `components/confirm-action-button.tsx`, `components/rescue-status-badge.tsx`
+- `app/aliados/`, `app/adopcion/` (+ `actions.ts`), `app/solicitudes/`, `app/rescates/` (+ `actions.ts`), `app/aliado/` (panel + `actions.ts`)

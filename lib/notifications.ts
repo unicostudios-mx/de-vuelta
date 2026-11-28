@@ -89,3 +89,85 @@ export async function notifySightingToOwner(args: {
     },
   });
 }
+
+// ── Fase 7: adopción y rescate ──────────────────────────────────────────
+
+/** Al aliado, cuando alguien manda "Me interesa" sobre uno de sus animales. */
+export async function notifyAdoptionInterest(args: {
+  partnerUserId: string;
+  petName: string;
+}): Promise<void> {
+  await sendPush({
+    headings: `🏡 Alguien quiere adoptar a ${args.petName}`,
+    contents: "Llegó una solicitud nueva. Revisa el mensaje y el contacto.",
+    url: `${SITE_URL}/aliado`,
+    target: {
+      include_aliases: { external_id: [args.partnerUserId] },
+      target_channel: "push",
+    },
+  });
+}
+
+/** A quien pidió, cuando el aliado mueve su solicitud. */
+export async function notifyAdoptionStatus(args: {
+  requesterId: string;
+  petName: string;
+  status: string;
+}): Promise<void> {
+  const contents: Record<string, string> = {
+    in_contact: "El refugio revisó tu solicitud y se pondrá en contacto contigo.",
+    adopted: "¡La adopción quedó registrada! Gracias por darle un hogar.",
+    declined: "El refugio cerró tu solicitud. Hay más animales esperando.",
+  };
+  if (!contents[args.status]) return;
+  await sendPush({
+    headings: `Tu solicitud por ${args.petName}`,
+    contents: contents[args.status],
+    url: `${SITE_URL}/solicitudes`,
+    target: {
+      include_aliases: { external_id: [args.requesterId] },
+      target_channel: "push",
+    },
+  });
+}
+
+/** A todos los aliados con cuenta, cuando un vecino reporta un rescate. */
+export async function notifyRescueCase(args: {
+  partnerUserIds: string[];
+  caseId: string;
+  conditionLabel: string;
+}): Promise<void> {
+  if (args.partnerUserIds.length === 0) return;
+  await sendPush({
+    headings: "🆘 Animal necesita ayuda en Benito Juárez",
+    contents: `${args.conditionLabel}. Un vecino lo reportó; ve la ubicación exacta.`,
+    url: `${SITE_URL}/aliado/rescates/${args.caseId}`,
+    target: {
+      include_aliases: { external_id: args.partnerUserIds },
+      target_channel: "push",
+    },
+  });
+}
+
+/** A quien reportó, cuando un aliado toma o cierra su caso. */
+export async function notifyRescueUpdate(args: {
+  reporterId: string;
+  partnerName: string;
+  status: string;
+}): Promise<void> {
+  const contents: Record<string, string> = {
+    in_progress: `${args.partnerName} ya está atendiendo el caso que reportaste.`,
+    resolved: `${args.partnerName} atendió al animal que reportaste. Gracias por avisar.`,
+    closed: `${args.partnerName} cerró el caso: no fue posible localizar al animal.`,
+  };
+  if (!contents[args.status]) return;
+  await sendPush({
+    headings: "Novedades de tu reporte de rescate",
+    contents: contents[args.status],
+    url: `${SITE_URL}/rescates`,
+    target: {
+      include_aliases: { external_id: [args.reporterId] },
+      target_channel: "push",
+    },
+  });
+}

@@ -41,6 +41,12 @@ export type Database = {
     Tables: {
       adoptable_pets: {
         Row: {
+          adopted_at: string | null
+          requirements: string | null
+          sex: string
+          size: string | null
+          sterilized: boolean
+          vaccinated: boolean
           age_months: number | null
           available: boolean
           breed: string | null
@@ -54,6 +60,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          adopted_at?: string | null
+          requirements?: string | null
+          sex?: string
+          size?: string | null
+          sterilized?: boolean
+          vaccinated?: boolean
           age_months?: number | null
           available?: boolean
           breed?: string | null
@@ -67,6 +79,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          adopted_at?: string | null
+          requirements?: string | null
+          sex?: string
+          size?: string | null
+          sterilized?: boolean
+          vaccinated?: boolean
           age_months?: number | null
           available?: boolean
           breed?: string | null
@@ -85,6 +103,70 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      adoption_requests: {
+        Row: {
+          adoptable_pet_id: string
+          contact_phone: string
+          created_at: string
+          id: string
+          message: string
+          partner_id: string
+          pet_name: string
+          requester_id: string | null
+          requester_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          adoptable_pet_id: string
+          contact_phone: string
+          created_at?: string
+          id?: string
+          message: string
+          partner_id?: string
+          pet_name?: string
+          requester_id?: string | null
+          requester_name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          adoptable_pet_id?: string
+          contact_phone?: string
+          created_at?: string
+          id?: string
+          message?: string
+          partner_id?: string
+          pet_name?: string
+          requester_id?: string | null
+          requester_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "adoption_requests_adoptable_pet_id_fkey"
+            columns: ["adoptable_pet_id"]
+            isOneToOne: false
+            referencedRelation: "adoptable_pets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "adoption_requests_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "adoption_requests_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
         ]
@@ -315,6 +397,8 @@ export type Database = {
       }
       partners: {
         Row: {
+          description: string | null
+          hours: string | null
           active: boolean
           address: string
           created_at: string
@@ -330,6 +414,8 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          description?: string | null
+          hours?: string | null
           active?: boolean
           address: string
           created_at?: string
@@ -345,6 +431,8 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          description?: string | null
+          hours?: string | null
           active?: boolean
           address?: string
           created_at?: string
@@ -412,6 +500,72 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rescue_cases: {
+        Row: {
+          condition: string
+          created_at: string
+          description: string
+          id: string
+          lat: number
+          lng: number
+          location: unknown
+          photo_urls: string[]
+          reporter_id: string | null
+          resolved_at: string | null
+          species: string
+          status: string
+          taken_by_partner_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          condition: string
+          created_at?: string
+          description: string
+          id?: string
+          lat: number
+          lng: number
+          location?: unknown
+          photo_urls?: string[]
+          reporter_id?: string | null
+          resolved_at?: string | null
+          species?: string
+          status?: string
+          taken_by_partner_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          condition?: string
+          created_at?: string
+          description?: string
+          id?: string
+          lat?: number
+          lng?: number
+          location?: unknown
+          photo_urls?: string[]
+          reporter_id?: string | null
+          resolved_at?: string | null
+          species?: string
+          status?: string
+          taken_by_partner_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rescue_cases_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rescue_cases_taken_by_partner_id_fkey"
+            columns: ["taken_by_partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
             referencedColumns: ["id"]
           },
         ]
@@ -556,6 +710,45 @@ export type Database = {
         }
         Relationships: []
       }
+      adoptable_pets_public: {
+        Row: {
+          age_months: number | null
+          breed: string | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          name: string | null
+          partner_id: string | null
+          partner_lat: number | null
+          partner_lng: number | null
+          partner_name: string | null
+          partner_type: string | null
+          photo_urls: string[] | null
+          requirements: string | null
+          sex: string | null
+          size: string | null
+          species: string | null
+          sterilized: boolean | null
+          vaccinated: boolean | null
+        }
+        Relationships: []
+      }
+      partners_public: {
+        Row: {
+          address: string | null
+          description: string | null
+          hours: string | null
+          id: string | null
+          lat: number | null
+          lng: number | null
+          location_is_approx: boolean | null
+          name: string | null
+          phone: string | null
+          type: string | null
+          website: string | null
+        }
+        Relationships: []
+      }
       geography_columns: {
         Row: {
           coord_dimension: number | null
@@ -600,6 +793,42 @@ export type Database = {
       }
     }
     Functions: {
+      adoptable_pets_nearby: {
+        Args: { p_lat?: number; p_lng?: number; p_radius_m?: number }
+        Returns: {
+          age_months: number | null
+          breed: string | null
+          created_at: string
+          distance_m: number | null
+          id: string
+          name: string
+          partner_id: string
+          partner_name: string
+          partner_type: string
+          photo_urls: string[]
+          sex: string
+          size: string | null
+          species: string
+        }[]
+      }
+      current_partner_id: { Args: never; Returns: string }
+      partners_nearby: {
+        Args: { p_lat?: number; p_lng?: number; p_radius_m?: number }
+        Returns: {
+          address: string | null
+          description: string | null
+          distance_m: number | null
+          hours: string | null
+          id: string
+          lat: number
+          lng: number
+          location_is_approx: boolean
+          name: string
+          phone: string | null
+          type: string
+          website: string | null
+        }[]
+      }
       _postgis_deprecate: {
         Args: { newname: string; oldname: string; version: string }
         Returns: undefined
