@@ -21,6 +21,19 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "cfjlnamzhpusmnpkuelf.supabase.co";
 
 const nextConfig: NextConfig = {
+  // El dominio viejo manda todo al propio (links compartidos y carteles
+  // impresos antes del cambio siguen funcionando). /api queda fuera: los
+  // webhooks (Meta) no siguen redirecciones en un POST.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "de-vuelta.vercel.app" }],
+        destination: "https://de-vuelta.mx/:path",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

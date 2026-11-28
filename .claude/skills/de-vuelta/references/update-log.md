@@ -517,3 +517,14 @@ Gotchas:
   webhook: hay que publicarla (requiere URL de aviso de privacidad).
 - El middleware excluye `/api/whatsapp` (Meta llama sin cookies).
 
+
+## 2026-11-28 — Dominio propio de-vuelta.mx
+
+- Nico compró `de-vuelta.mx`. `SITE_URL` (lib/site.ts) pasa a
+  `https://de-vuelta.mx`; `next.config.ts` redirige 308 todo
+  `de-vuelta.vercel.app` al dominio propio salvo `/api` (los webhooks de
+  Meta no siguen redirecciones en POST).
+- Guía de alta (Vercel, DNS, Supabase Auth URLs, OneSignal Site URL,
+  Mapbox, Meta, Resend + SMTP en Supabase): `docs/domain-setup.md`.
+- OJO: el push de OneSignal está atado al dominio; al cambiar la Site URL
+  los suscriptores de vercel.app tienen que volver a aceptar.
