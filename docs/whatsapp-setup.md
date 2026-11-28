@@ -20,14 +20,22 @@ aprobar el nombre del número, de minutos a un par de días).
 ## Paso 0 — Lo que necesitas antes
 
 - Una cuenta de Facebook personal (para entrar a Meta).
-- **Un número de teléfono que NO tenga WhatsApp** (ni normal ni Business)
-  y que pueda recibir un SMS o una llamada. Lo más simple: un chip
-  prepago nuevo. Si usas un número que ya tiene WhatsApp, primero hay
-  que borrar esa cuenta desde la app (Ajustes → Cuenta → Eliminar).
-  El número no podrá usarse en la app de WhatsApp mientras esté en la API.
+- **Un chip prepago nuevo, solo para la API.** Debe ser un número que
+  nunca haya tenido WhatsApp (ni normal ni Business) y que pueda recibir
+  un SMS o una llamada para verificarse. Ese número vive solo en la API:
+  no se abre en ningún teléfono con la app de WhatsApp.
+- El número actual de De Vuelta en WhatsApp Business (+52 55 3978 8397)
+  **se queda como está**, en la app, para hablar con la gente. No se
+  borra ni se mueve. (La "coexistencia", app y API en el mismo número,
+  no está disponible para un negocio con su propia app de Meta: pide ser
+  Tech Provider o pagar un proveedor como 360dialog.)
 - Acceso a Vercel (variables de entorno) y al SQL Editor de Supabase.
 - Una **página de aviso de privacidad** publicada (Meta la pide para
-  poner la app en modo "Live"). Puede ser `de-vuelta.vercel.app/privacidad`.
+  poner la app en modo "Live"): `https://de-vuelta.mx/privacidad`.
+- **Dominio**: usa `de-vuelta.mx` en todas las URLs de Meta, pero solo
+  cuando ya abra en el navegador (conectado en Vercel). Mientras tanto
+  usa `de-vuelta.vercel.app`. Importa para el webhook: Meta no sigue
+  redirecciones, así que la URL debe ser la que responde directo.
 
 > Tip: puedes probar todo HOY sin chip nuevo usando el **número de
 > prueba** que Meta te regala (paso 3). El número real se agrega después.
@@ -72,7 +80,7 @@ aprobar el nombre del número, de minutos a un par de días).
 
 ## Paso 4 — Agregar el número real
 
-1. **API Setup → Agregar número de teléfono**.
+1. **API Setup → Agregar número de teléfono** → el número del chip nuevo.
 2. Nombre visible: "De Vuelta" (Meta lo revisa; debe coincidir con la
    marca). Categoría: "Organización sin fines de lucro" u "Otro".
 3. Verifica con el SMS o la llamada.
@@ -118,7 +126,10 @@ Sensitive bajan vacías con `vercel env pull`.)
 ## Paso 8 — Conectar el webhook
 
 1. developers.facebook.com → tu app → **WhatsApp → Configuración**.
-2. **URL de devolución de llamada**: `https://de-vuelta.vercel.app/api/whatsapp`
+2. **URL de devolución de llamada**: `https://de-vuelta.mx/api/whatsapp`
+   (o `https://de-vuelta.vercel.app/api/whatsapp` si el dominio aún no
+   está conectado; si después cambias al dominio, actualízala aquí y
+   vuelve a verificar).
 3. **Token de verificación**: el mismo `WHATSAPP_VERIFY_TOKEN`.
 4. **Verificar y guardar**. Si falla: revisa que el redeploy terminó y
    que el token es idéntico.
@@ -128,13 +139,14 @@ Sensitive bajan vacías con `vercel env pull`.)
 
 Mientras la app esté en modo Desarrollo, el número real no entrega
 mensajes al webhook. developers.facebook.com → tu app → **Configuración
-de la app → Básica**: llena **URL de la política de privacidad**, ícono
+de la app → Básica**: llena **URL de la política de privacidad**
+(`https://de-vuelta.mx/privacidad`), ícono
 y categoría. Luego, arriba, cambia el interruptor de **Desarrollo** a
 **Live** (Publicar).
 
 ## Paso 10 — Prueba de punta a punta
 
-1. Desde tu celular autorizado, reenvía al número de De Vuelta un
+1. Desde tu celular autorizado, reenvía al número del chip nuevo un
    reporte del grupo (foto + texto).
 2. En unos 15-30 s te contesta: "Borrador listo: Perro perdido en
    Narvarte. Revísalo y publícalo aquí: …".
