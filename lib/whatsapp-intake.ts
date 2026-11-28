@@ -2,8 +2,9 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/server";
 import { downloadMedia, phoneVariants, sendText, type WaMessage } from "@/lib/whatsapp";
-import { extractCommunityReport } from "@/lib/community-extract";
+import { extractCommunityReport, type Extraction } from "@/lib/community-extract";
 import { geocodeInBenitoJuarez } from "@/lib/geo/geocode";
+import { coloniaCenter } from "@/lib/geo/colonias-bj";
 import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
 import { SITE_URL } from "@/lib/site";
 
@@ -182,17 +183,15 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
     return;
   }
 
-  let coords: { lat: number; lng: number } | null = null;
-  if (draft.lat == null) {
-    const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
-    if (query) coords = await geocodeInBenitoJuarez(query);
-  }
+  const located = draft.lat == null ? await locate(extraction) : null;
+  const coords = located?.coords ?? null;
 
   const notes = [
     extraction.is_pet_report
       ? null
       : "La IA cree que esto NO es un reporte de mascota perdida o encontrada.",
     extraction.notes_for_moderator,
+    located?.note ?? null,
     draft.lat == null && !coords
       ? "No se pudo ubicar en el mapa: marca el punto a mano."
       : null,
@@ -227,6 +226,36 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
     sender,
     `Borrador listo: ${resumen}. Revísalo y publícalo aquí: ${reviewUrl}`
   );
+}
+
+/**
+ * Primer pin del borrador. Con calles o un punto concreto, se geocodifica
+ * la referencia. Si solo dice la colonia (o el geocodificador no la
+ * encuentra), el pin va al centro de la colonia, que viene de una tabla
+ * oficial y no depende de cómo Mapbox interprete "Col Moderna".
+ */
+async function locate(
+  extraction: Extraction
+): Promise<{ coords: { lat: number; lng: number } | null; note: string | null }> {
+  const colonia = coloniaCenter(extraction.colonia) ?? coloniaCenter(extraction.location_text);
+
+  if (extraction.has_street_reference && extraction.location_text) {
+    const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
+    const coords = await geocodeInBenitoJuarez(query);
+    if (coords) return { coords, note: null };
+  }
+
+  if (colonia && isInBenitoJuarez(colonia.lat, colonia.lng)) {
+    return {
+      coords: { lat: colonia.lat, lng: colonia.lng },
+      note: `Pin en el centro de la colonia ${colonia.name}: el reporte no da calles. Muévelo si sabes más.`,
+    };
+  }
+
+  // Colonia que no está en la tabla (nombre raro o fuera de BJ): último
+  // intento con el geocodificador.
+  const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
+  return { coords: query ? await geocodeInBenitoJuarez(query) : null, note: null };
 }
 
 async function fetchAsBase64(url: string) {
