@@ -43,15 +43,25 @@ explícito). Producción: `de-vuelta.vercel.app`.
   Rate limiting en `lib/rate-limit.ts`: 20 avisos/hora por vecino rechazan
   el envío; 8 análisis/hora por vecino y 25/hora por reporte solo saltan el
   score (el aviso se guarda y el dueño revisa a mano).
-- **Fase 7 (piloto)**: 🔄 código listo, **migración 0008 SIN aplicar**
-  (el proyecto de Supabase estaba pausado el 2026-11-28). Alcance:
+- **Supabase se mudó de cuenta (2026-11-28)**: el proyecto original
+  (`ypmlsydglregsuzbgric`) quedó pausado y no se pudo reactivar (límite de
+  2 proyectos Free). El nuevo es `cfjlnamzhpusmnpkuelf`, creado desde cero
+  con las migraciones 0001-0008: el respaldo del viejo no traía ni una
+  fila. Usa llaves nuevas (`sb_publishable_…` va en
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `sb_secret_…` en
+  `SUPABASE_SERVICE_ROLE_KEY`). El CLI local sigue linkeado al viejo:
+  correr `supabase link --project-ref cfjlnamzhpusmnpkuelf`. La config de
+  Auth (Site URL, plantilla de correo, Confirm email) NO viajó: hay que
+  rehacerla en el proyecto nuevo.
+- **Fase 7 (piloto)**: 🔄 código listo; 0008 incluida en la base nueva,
+  sin verificar end-to-end. Alcance:
   directorio de aliados (`/aliados`), adopción curada (`/adopcion` +
   "Me interesa" → `adoption_requests` + push), casos de rescate
   (`/rescates`) y panel del aliado (`/aliado`, en singular). "Cerca de ti"
   = radio PostGIS desde un punto en la URL. Los aliados se dan de alta a
   mano: `docs/partners-howto.md`. Diferido: feed por colonia, perfiles
-  públicos, historia continua (7c). Falta: aplicar 0008, regenerar
-  `types/database.ts` (hoy parchado a mano) y verificar end-to-end.
+  públicos, historia continua (7c). Falta: regenerar `types/database.ts`
+  (hoy parchado a mano) y verificar end-to-end.
 - **Siguiente**: cerrar la verificación de Fase 7 y luego Fase 8.
 
 ## Comandos
