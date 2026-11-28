@@ -52,17 +52,23 @@ explícito). Producción: `de-vuelta.vercel.app`.
   `SUPABASE_SERVICE_ROLE_KEY`). El CLI local sigue linkeado al viejo:
   correr `supabase link --project-ref cfjlnamzhpusmnpkuelf`. La config de
   Auth (Site URL, plantilla de correo, Confirm email) NO viajó: hay que
-  rehacerla en el proyecto nuevo.
-- **Fase 7 (piloto)**: 🔄 código listo; 0008 incluida en la base nueva,
-  sin verificar end-to-end. Alcance:
-  directorio de aliados (`/aliados`), adopción curada (`/adopcion` +
-  "Me interesa" → `adoption_requests` + push), casos de rescate
-  (`/rescates`) y panel del aliado (`/aliado`, en singular). "Cerca de ti"
-  = radio PostGIS desde un punto en la URL. Los aliados se dan de alta a
-  mano: `docs/partners-howto.md`. Diferido: feed por colonia, perfiles
-  públicos, historia continua (7c). Falta: regenerar `types/database.ts`
-  (hoy parchado a mano) y verificar end-to-end.
-- **Siguiente**: cerrar la verificación de Fase 7 y luego Fase 8.
+  rehacerla en el proyecto nuevo. OJO: el proyecto nuevo NO da
+  privilegios de tabla por default a `anon`/`authenticated`/`service_role`
+  (el viejo sí): sin ellos Postgres niega antes de evaluar RLS. La 0009 los
+  otorga explícitamente y fija default privileges para tablas futuras. Si
+  algo responde "permission denied for table", empezar por ahí.
+- **Fase 7 (piloto)**: ✅ completa y verificada en producción
+  (2026-11-28). Directorio de aliados (`/aliados`), adopción curada
+  (`/adopcion` + "Me interesa" → `adoption_requests` + push), casos de
+  rescate (`/rescates`) y panel del aliado (`/aliado`, en singular).
+  "Cerca de ti" = radio PostGIS desde un punto en la URL. Los aliados se
+  dan de alta a mano: `docs/partners-howto.md`. Verificado con un refugio
+  de prueba y dos cuentas: publicar con foto, "Me interesa" con push al
+  refugio, "Adopción concretada" retira al animal, rescate con push y
+  "Lo atiendo yo". Diferido: feed por colonia, perfiles públicos,
+  historia continua (7c). Pendiente menor: regenerar `types/database.ts`
+  desde la base real (hoy parchado a mano; funciona).
+- **Siguiente**: Fase 8 (sostenibilidad). Antes del piloto real: SMTP propio.
 
 ## Comandos
 
@@ -149,8 +155,11 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
 
 ## Pendientes conocidos
 
-- **BLOQUEADOR del piloto — SMTP propio**: "Confirm email" ya está
-  ENCENDIDO (2026-08-21), pero el proyecto usa el SMTP integrado de
+- **BLOQUEADOR del piloto — SMTP propio**: en el proyecto nuevo
+  (2026-11-28) "Confirm email" está APAGADO y la plantilla de correo en
+  español NO se ha rehecho. Antes del piloto: SMTP propio, plantilla
+  (ver troubleshooting/update-log del 2026-08-21) y encenderlo. Contexto
+  original: en el proyecto viejo estaba encendido, pero usaba el SMTP integrado de
   Supabase, limitado a **2 correos/hora** y con el campo no editable en
   plan Free. Es decir: hoy la app admite 2 registros por hora. Hace falta
   SMTP propio (Resend) + dominio antes de abrir a usuarios reales. El
