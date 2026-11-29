@@ -107,11 +107,11 @@
 
 Elegida entre tres propuestas (https://claude.ai/artifact/VM9rrLdBj3gEzGG8ZTV64j).
 
-- **Símbolo** (desde 2026-11-28, elegido por Nico en Canva, "Propuestas de logotipo para De Vuelta", página 1): una casa en teal con un perro de perfil y un gato sentado adentro, y una flecha jacaranda que rodea la casa por abajo y sube: la mascota que regresa a casa. Reemplaza a la flecha circular anterior.
-  - **Completo** (perro y gato): ícono de la app, avatar de WhatsApp, kit impreso. `public/icons/icon.svg`.
-  - **Simplificado** (solo el perro, trazos más gruesos): todo lo que se vea a 40 px o menos (header, favicon, imagen para compartir). A 32 px el gato se empasta con el perro. `components/logo.tsx` (`LogoMark`) y `public/icons/favicon.svg`.
-  - **Monocromo**: negro `#111827` o blanco sobre teal.
-  - Fuentes vectoriales y PNG: carpeta del proyecto `ux/logo-casa/`.
+- **Símbolo** (desde 2026-11-28): el logo de Canva **tal cual**, sin redibujar ("Propuestas de logotipo para De Vuelta", página 1; decisión de Nico). Una casa con un perro de perfil y un gato adentro, y una flecha lila que rodea la casa y sube: la mascota que regresa a casa.
+  - Es una imagen generada (PNG, ~700 px de origen), no un vector. Alcanza para pantalla y para la foto de WhatsApp; en impresiones grandes se ve suave.
+  - Versiones: color sobre claro (`public/icons/logo-color.png`), blanca con flecha lila para fondos teal (`logo-blanco.png`), negra (carpeta del proyecto), y el círculo teal de WhatsApp, que es la base de los íconos de la app.
+  - Su teal es el de Canva (`#027A80`), un poco más azul que el `primary` de la app.
+  - Archivos fuente: carpeta del proyecto `ux/logo-canva/`.
 - **Tipografía**: Bricolage Grotesque (títulos, marca, nombres de mascota) + Inter (todo lo demás), servidas con `next/font`.
 - **Acento comunitario — Jacaranda `#6D4BB8`** (fondo suave `#F1ECFB`): el lila de las jacarandas que florean en las calles de Benito Juárez. Va solo en la parte comunitaria (adopción, aliados, casos resueltos) para separarla del modo emergencia. 6.3:1 sobre blanco, 5.4:1 sobre su fondo suave.
 - **Sin cambios**: teal `#0F766E` para acciones y marca; rojo `#DC2626` solo para "Perdido"; verde `#15803D` para éxito.
