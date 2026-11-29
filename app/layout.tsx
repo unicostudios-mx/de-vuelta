@@ -20,10 +20,10 @@ export const metadata: Metadata = {
   authors: [{ name: "Unico Studios" }],
   manifest: "/manifest.json",
   icons: {
-    icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }],
     // iOS no soporta SVG en apple-touch-icon: PNG de 180 px sin esquinas
-    // redondeadas (iOS las recorta solo). Todos se generan con el script del
-    // kit de marca (carpeta del proyecto ux/logo-casa/).
+    // redondeadas (iOS las recorta solo). Todos salen del logo de Canva
+    // (carpeta del proyecto ux/logo-canva/).
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {

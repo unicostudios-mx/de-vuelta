@@ -128,7 +128,7 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   `#6D4BB8`/`#F1ECFB`: solo adopción, aliados y casos resueltos, nunca en
   botones principales). Fuentes: `font-sans` (Inter) y `font-display`
   (Bricolage Grotesque, títulos y marca) vía `next/font` en `lib/fonts.ts`.
-  Marca: `components/logo.tsx` (`Logo`, `LogoMark`: casa con perro y flecha jacaranda, versión simplificada; la completa con gato está en `public/icons/icon.svg`). Identidad completa en
+  Marca: `components/logo.tsx` (`Logo`, `LogoMark`: el logo de Canva tal cual, en PNG; `public/icons/logo-*.png`; NO redibujarlo). Identidad completa en
   `docs/brand.md` → "Identidad visual: Jacaranda". Usar clases de token (`text-primary`), no hex
   arbitrarios (excepción: colores de Mapbox, que no leen CSS).
 - **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas,
@@ -142,8 +142,8 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   https://claude.ai/artifact/7WDQAaWZir5DuCirRzrjVe. Mínimos: toques de
   44 px en móvil (los `Button`/`Input` ya lo traen), gutter `px-4` en móvil,
   íconos de `lucide-react` (no emojis funcionales). Los PNG de
-  `public/icons/` se generan desde `icon.svg` (render con Playwright); si
-  cambia el ícono, regenerarlos.
+  `public/icons/` salen del logo de Canva (carpeta del proyecto
+  `ux/logo-canva/`, con `make.py`).
 - **Difusión de reportes**: `components/share-report.tsx` (Web Share o
   WhatsApp + copiar link) en `/perdidos/[id]` y `/reportes/[id]`; imagen
   OG por reporte en `app/perdidos/[id]/opengraph-image.tsx` (Satori solo

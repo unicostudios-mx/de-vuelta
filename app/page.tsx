@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col items-center px-4 py-10 text-center md:px-6 md:py-16">
       <span className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <LogoMark className="size-10" arrowClassName="text-community-soft" />
+        <LogoMark className="size-12" tone="blanco" />
       </span>
       <h1 className="mb-8 max-w-md text-[2rem] leading-[1.08] font-bold text-foreground sm:text-4xl">
         Cuando una mascota se pierde en Benito Juárez,{" "}
