@@ -1,4 +1,5 @@
 import "server-only";
+import { storageSafeName } from "@/lib/utils";
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -27,7 +28,7 @@ export async function uploadPhotos(
   const urls: string[] = [];
   for (const entry of files) {
     if (!(entry instanceof File) || entry.size === 0) continue;
-    const path = `${ownerId}/${crypto.randomUUID()}-${entry.name}`;
+    const path = `${ownerId}/${crypto.randomUUID()}-${storageSafeName(entry.name)}`;
     const { error } = await supabase.storage.from("pet-photos").upload(path, entry);
     if (error) throw new Error("No se pudo subir una de las fotos.");
     const { data } = supabase.storage.from("pet-photos").getPublicUrl(path);

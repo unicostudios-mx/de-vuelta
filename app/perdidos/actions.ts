@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { storageSafeName } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -57,7 +58,7 @@ export async function createSighting(
   const photoUrls: string[] = [];
   const photo = formData.get("photo");
   if (photo instanceof File && photo.size > 0) {
-    const path = `${user.id}/${crypto.randomUUID()}-${photo.name}`;
+    const path = `${user.id}/${crypto.randomUUID()}-${storageSafeName(photo.name)}`;
     const { error: uploadError } = await supabase.storage
       .from("sighting-photos")
       .upload(path, photo);

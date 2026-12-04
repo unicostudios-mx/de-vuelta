@@ -144,6 +144,12 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   íconos de `lucide-react` (no emojis funcionales). Los PNG de
   `public/icons/` salen del logo de Canva (carpeta del proyecto
   `ux/logo-canva/`, con `make.py`).
+- **Fotos en formularios**: siempre con `components/photo-input.tsx`
+  (comprime a JPEG de 1600 px en el navegador), nunca un `<Input
+  type="file">` suelto. Los Server Actions aceptan 4 MB
+  (`bodySizeLimit` en `next.config.ts`; Vercel corta en 4.5 MB): una foto
+  de teléfono sin comprimir los rebasa y el usuario ve "Algo salió mal".
+  Las llaves de Storage pasan por `storageSafeName()` (`lib/utils.ts`).
 - **Difusión de reportes**: `components/share-report.tsx` (Web Share o
   WhatsApp + copiar link) en `/perdidos/[id]` y `/reportes/[id]`; imagen
   OG por reporte en `app/perdidos/[id]/opengraph-image.tsx` (Satori solo

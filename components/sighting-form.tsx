@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPicker } from "@/components/location-picker";
@@ -53,7 +54,7 @@ export function SightingForm({
 
       <div className="space-y-2">
         <Label htmlFor="photo">Foto (opcional, ayuda mucho)</Label>
-        <Input id="photo" name="photo" type="file" accept="image/*" />
+        <PhotoInput id="photo" name="photo" />
       </div>
 
       <div className="space-y-2">

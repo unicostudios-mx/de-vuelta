@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -185,11 +186,9 @@ export function AdoptablePetForm({
 
       <div className="space-y-2">
         <Label htmlFor="photos">{pet ? "Agregar más fotos (opcional)" : "Fotos"}</Label>
-        <Input
+        <PhotoInput
           id="photos"
           name="photos"
-          type="file"
-          accept="image/*"
           multiple
           required={!pet}
         />
