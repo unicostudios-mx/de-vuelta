@@ -17,8 +17,8 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
 - **Fase 1**: ✅ completa y desplegada en Vercel.
 - **Fase 2**: ✅ completa. Auth email+contraseña, CRUD de mascotas con fotos
   en Storage, RLS real en `users`/`pets` (migración 0003), verificada
-  end-to-end. OJO: "Confirm email" está apagado en Supabase durante
-  desarrollo — reactivar antes del piloto.
+  end-to-end. "Confirm email" ya está encendido (2026-11-28, con SMTP
+  propio: ver "Pendientes conocidos").
 - **Fase 3**: ✅ completa. Reportes de pérdida con mapa Mapbox
   (`LocationPicker` reutilizable), invariante BJ validado client- y
   server-side, RLS de `lost_reports` (migración 0004), verificada
@@ -85,7 +85,7 @@ npm run dev              # dev server (Turbopack)
 npm run build            # build producción (webpack — Serwist lo requiere; NO usar --turbopack)
 npm run lint             # ESLint
 npm run validate-polygon # prueba el polígono BJ (3 casos)
-supabase db push         # aplica migraciones pendientes (CLI ya linkeado al proyecto)
+supabase db push         # aplica migraciones pendientes (antes: supabase link --project-ref cfjlnamzhpusmnpkuelf)
 supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ```
 
@@ -156,6 +156,9 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   decodifica JPEG/PNG: otras fotos salen sin imagen, a propósito); cartel
   imprimible con QR en `/perdidos/[id]/cartel`. Todo usa la view pública y
   apunta a `SITE_URL` (`lib/site.ts`), nunca al dominio de una preview.
+- **Aviso de privacidad**: `/privacidad` (`app/privacidad/page.tsx`),
+  enlazado desde el registro y `/cuenta`. Meta lo exige para poner la app
+  de WhatsApp en modo Live: si cambia qué datos se recogen, actualizarlo.
 
 ## Reglas del proyecto
 
