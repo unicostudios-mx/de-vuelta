@@ -1,27 +1,12 @@
-import Link from "next/link";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReportsMap, type ReportPin } from "@/components/reports-map";
-import { formatRelative } from "@/lib/labels";
+import { LostCard, type LostCardProps } from "@/components/lost-card";
+import { formatRelative, SPECIES_LABELS } from "@/lib/labels";
+import { formatPlace, placeForPoint } from "@/lib/geo/reverse-geocode";
 
-const dateFmt = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Mexico_City",
-});
-
-const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
-
-const SPECIES_LABELS: Record<string, string> = {
-  dog: "Perro",
-  cat: "Gato",
-  rabbit: "Conejo",
-  bird: "Ave",
-  reptile: "Reptil",
-  rodent: "Roedor",
-  other: "Otro",
-};
+function describe(...parts: (string | null | undefined)[]): string {
+  return parts.filter(Boolean).join(" · ");
+}
 
 export default async function PerdidosPage() {
   const supabase = await createClient();
@@ -68,6 +53,56 @@ export default async function PerdidosPage() {
     })),
   ];
 
+  // Colonia y alcaldía/municipio desde el punto APROXIMADO (el mismo del
+  // mapa público). Los reportes de WhatsApp traen su colonia escrita y
+  // esa gana; de Mapbox solo se toma la alcaldía/municipio.
+  const [places, communityPlaces] = await Promise.all([
+    Promise.all(rows.map((r) => placeForPoint(r.approx_lat, r.approx_lng))),
+    Promise.all(
+      communityRows.map((r) => placeForPoint(r.approx_lat, r.approx_lng))
+    ),
+  ]);
+
+  type Item = LostCardProps & { key: string; sortAt: string };
+  const cards: Item[] = [
+    ...rows.map((r, i) => ({
+      key: `app-${r.id}`,
+      sortAt: r.last_seen_at ?? r.created_at ?? "",
+      href: `/perdidos/${r.id}`,
+      name: r.pet_name ?? "Mascota",
+      kind: "lost" as const,
+      photo: r.photo_urls?.[0],
+      description: describe(
+        SPECIES_LABELS[r.species ?? ""] ?? r.species,
+        r.breed,
+        r.color
+      ),
+      when: r.last_seen_at,
+      place: formatPlace(places[i]),
+      reward: r.reward_amount,
+      marks: r.notes,
+    })),
+    ...communityRows.map((r, i) => ({
+      key: `wa-${r.id}`,
+      sortAt: r.seen_at ?? r.published_at ?? r.created_at ?? "",
+      href: `/perdidos/comunidad/${r.id}`,
+      name: r.pet_name ?? SPECIES_LABELS[r.species ?? ""] ?? "Animal",
+      kind: r.kind === "found" ? ("found" as const) : ("lost" as const),
+      photo: r.photo_urls?.[0],
+      // Sin nombre, la especie ya es el título: no repetirla abajo.
+      description: describe(
+        r.pet_name ? SPECIES_LABELS[r.species ?? ""] ?? r.species : null,
+        r.breed,
+        r.color
+      ),
+      when: r.seen_at,
+      place: formatPlace(communityPlaces[i], r.colonia),
+      reward: r.reward_amount,
+      marks: r.description,
+      source: "Vía grupo vecinal de WhatsApp",
+    })),
+  ].sort((a, b) => b.sortAt.localeCompare(a.sortAt));
+
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
@@ -89,105 +124,8 @@ export default async function PerdidosPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {rows.map((r) => (
-              <Link key={r.id} href={`/perdidos/${r.id}`}>
-                <Card className="h-full overflow-hidden transition-shadow hover:shadow-md">
-                  {/* La caja va siempre, con foto o sin ella: en una
-                      rejilla, la tarjeta sin foto se estira para igualar a
-                      su vecina y el hueco se lee como imagen rota. */}
-                  <div className="relative aspect-video w-full bg-muted">
-                    {r.photo_urls?.[0] ? (
-                      <Image
-                        src={r.photo_urls[0]}
-                        alt={r.pet_name ?? ""}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                        Sin foto
-                      </span>
-                    )}
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="flex items-center justify-between">
-                      {r.pet_name}
-                      <span className="rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white">
-                        Perdido
-                      </span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-1 text-sm text-muted-foreground">
-                    <p>
-                      {SPECIES_LABELS[r.species ?? ""] ?? r.species}
-                      {r.breed ? ` · ${r.breed}` : ""}
-                      {r.color ? ` · ${r.color}` : ""}
-                    </p>
-                    {r.last_seen_at && (
-                      <p>
-                        Vista por última vez{" "}
-                        <time
-                          dateTime={r.last_seen_at}
-                          title={dateFmt.format(new Date(r.last_seen_at))}
-                          className="font-medium text-foreground"
-                        >
-                          {formatRelative(r.last_seen_at)}
-                        </time>
-                      </p>
-                    )}
-                    {r.reward_amount != null && (
-                      <p className="font-medium text-foreground">
-                        Recompensa: {mxn.format(r.reward_amount)}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-            {communityRows.map((r) => (
-              <Link key={r.id} href={`/perdidos/comunidad/${r.id}`}>
-                <Card className="h-full overflow-hidden transition-shadow hover:shadow-md">
-                  <div className="relative aspect-video w-full bg-muted">
-                    {r.photo_urls?.[0] ? (
-                      <Image
-                        src={r.photo_urls[0]}
-                        alt={r.pet_name ?? ""}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                        Sin foto
-                      </span>
-                    )}
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="flex items-center justify-between gap-2">
-                      {r.pet_name ?? SPECIES_LABELS[r.species ?? ""] ?? "Animal"}
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${
-                          r.kind === "found" ? "bg-success" : "bg-destructive"
-                        }`}
-                      >
-                        {r.kind === "found" ? "Encontrado" : "Perdido"}
-                      </span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-1 text-sm text-muted-foreground">
-                    <p>
-                      {[SPECIES_LABELS[r.species ?? ""] ?? r.species, r.breed, r.color]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    <p>
-                      {[r.colonia, r.seen_at && formatRelative(r.seen_at)]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    <p className="text-xs">Vía grupo vecinal de WhatsApp</p>
-                  </CardContent>
-                </Card>
-              </Link>
+            {cards.map(({ key, ...card }) => (
+              <LostCard key={key} {...card} />
             ))}
           </div>
         </>
