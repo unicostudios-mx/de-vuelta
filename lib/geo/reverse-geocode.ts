@@ -1,6 +1,7 @@
 import "server-only";
 
 import { publicEnv } from "@/lib/env";
+import { coloniaCenter } from "@/lib/geo/colonias-bj";
 
 export type Place = {
   /** Colonia (o barrio/localidad), si Mapbox la conoce. */
@@ -122,8 +123,13 @@ export function formatPlace(
   place: Place,
   coloniaOverride?: string | null
 ): string | null {
-  const colonia = coloniaOverride?.trim() || place.colonia;
-  const parts = [colonia, place.municipio].filter(
+  const written = coloniaOverride?.trim();
+  const colonia = written || place.colonia;
+  // El punto aproximado puede caer del otro lado del límite (Atenor Salas
+  // junto a la Cuauhtémoc): si la colonia escrita es de BJ, manda ella.
+  const municipio =
+    written && coloniaCenter(written) ? "Benito Juárez" : place.municipio;
+  const parts = [colonia, municipio].filter(
     (x, i, arr): x is string =>
       !!x && arr.findIndex((y) => y?.toLowerCase() === x.toLowerCase()) === i
   );
