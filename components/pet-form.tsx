@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -62,6 +63,8 @@ export function PetForm({
           </SelectContent>
         </Select>
       </div>
+
+      <SexSizeFields sex={pet?.sex} size={pet?.size} />
 
       <div className="space-y-2">
         <Label htmlFor="breed">Raza (opcional)</Label>

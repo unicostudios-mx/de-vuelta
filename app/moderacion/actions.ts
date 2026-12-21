@@ -29,6 +29,11 @@ const schema = z.object({
   petName: optionalText(80),
   breed: optionalText(80),
   color: optionalText(120),
+  sex: z.enum(["male", "female", "unknown"]).default("unknown"),
+  size: z
+    .enum(["small", "medium", "large", "unknown"])
+    .default("unknown")
+    .transform((v) => (v === "unknown" ? null : v)),
   description: optionalText(1000),
   colonia: optionalText(80),
   locationText: optionalText(300),
@@ -112,6 +117,8 @@ export async function saveCommunityReport(
       pet_name: d.petName,
       breed: d.breed,
       color: d.color,
+      sex: d.sex,
+      size: d.size,
       description: d.description,
       colonia: d.colonia,
       location_text: d.locationText,

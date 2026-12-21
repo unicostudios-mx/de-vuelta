@@ -27,11 +27,23 @@ export const SEX_LABELS: Record<string, string> = {
   unknown: "Sexo sin definir",
 };
 
+/** "Macho", "Hembra" o null si no se sabe: en un reporte, "Sexo sin
+ * definir" no ayuda a reconocer a nadie. */
+export function sexLabel(sex: string | null | undefined): string | null {
+  return sex === "male" ? "Macho" : sex === "female" ? "Hembra" : null;
+}
+
 export const SIZE_LABELS: Record<string, string> = {
   small: "Chico",
   medium: "Mediano",
   large: "Grande",
 };
+
+/** "Mediano" → "Tamaño mediano", para que se lea solo en una lista. */
+export function sizeLabel(size: string | null | undefined): string | null {
+  const l = size ? SIZE_LABELS[size] : undefined;
+  return l ? `Tamaño ${l.toLowerCase()}` : null;
+}
 
 export const REQUEST_STATUS_LABELS: Record<string, string> = {
   pending: "Enviada",

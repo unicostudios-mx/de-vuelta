@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { insertPet, petSchema, uploadPhotos } from "@/lib/pets";
+import { insertPet, petSchema, sexSizeColumns, uploadPhotos } from "@/lib/pets";
 
 export type PetActionState = { error: string | null };
 
@@ -65,6 +65,7 @@ export async function updatePet(
       breed: parsed.data.breed || null,
       color: parsed.data.color,
       description: parsed.data.description || null,
+      ...sexSizeColumns(parsed.data),
       photo_urls: [...(existingPet?.photo_urls ?? []), ...newPhotoUrls],
     })
     .eq("id", petId);

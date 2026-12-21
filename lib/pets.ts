@@ -18,7 +18,24 @@ export const petSchema = z.object({
   breed: z.string().trim().max(80).optional().or(z.literal("")),
   color: z.string().trim().min(1, "El color es obligatorio.").max(80),
   description: z.string().trim().max(1000).optional().or(z.literal("")),
+  sex: z.enum(["male", "female", "unknown"]).optional(),
+  size: z.enum(["small", "medium", "large", "unknown"]).optional(),
 });
+
+/**
+ * Sexo y tamaño como los guarda la DB: el formulario manda "unknown" en
+ * los dos cuando no se sabe (Radix Select no acepta ""), y el tamaño
+ * desconocido es null.
+ */
+export function sexSizeColumns(d: { sex?: string; size?: string }) {
+  return {
+    sex: (d.sex ?? "unknown") as "male" | "female" | "unknown",
+    size:
+      d.size && d.size !== "unknown"
+        ? (d.size as "small" | "medium" | "large")
+        : null,
+  };
+}
 
 export async function uploadPhotos(
   supabase: SupabaseClient<Database>,
@@ -65,6 +82,7 @@ export async function insertPet(
       breed: parsed.data.breed || null,
       color: parsed.data.color,
       description: parsed.data.description || null,
+      ...sexSizeColumns(parsed.data),
       photo_urls: photoUrls,
     })
     .select("id")

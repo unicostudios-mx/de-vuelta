@@ -138,7 +138,7 @@ export async function createExpressReport(
   // `notes` es del reporte; la mascota se crea sin descripción para no
   // duplicar el texto (el dueño puede completarla después).
   const petData = new FormData();
-  for (const key of ["name", "species", "breed", "color"]) {
+  for (const key of ["name", "species", "breed", "color", "sex", "size"]) {
     petData.set(key, String(formData.get(key) ?? ""));
   }
   for (const photo of formData.getAll("photos")) petData.append("photos", photo);

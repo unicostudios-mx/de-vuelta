@@ -25,6 +25,12 @@ export const Extraction = z.object({
   pet_name: nullableText("Nombre del animal, solo si el mensaje lo dice"),
   breed: nullableText("Raza o cruza, si se menciona o es evidente en la foto"),
   color: nullableText("Color y marcas visibles, breve"),
+  sex: z
+    .enum(["male", "female", "unknown"])
+    .describe("Sexo solo si el mensaje lo dice ('macho', 'hembra', 'perrita', 'gatita'); unknown si no"),
+  size: z
+    .enum(["small", "medium", "large", "unknown"])
+    .describe("Tamaño si el mensaje lo dice o es claro en la foto (chico, mediano, grande); unknown si no"),
   description: nullableText(
     "Señas útiles para reconocerlo (tamaño, collar, ropa, cicatrices, comportamiento), 1-3 frases, en español neutro. Sin teléfonos ni direcciones exactas."
   ),

@@ -1,3 +1,4 @@
+import { sexLabel, sizeLabel } from "@/lib/labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -112,6 +113,8 @@ export default async function PerdidoDetallePage({
           <dd className="text-muted-foreground">
             {[
               SPECIES_LABELS[report.species ?? ""] ?? report.species,
+              sexLabel(report.sex),
+              sizeLabel(report.size),
               report.breed,
               report.color,
             ]
