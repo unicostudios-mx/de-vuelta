@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -14,6 +15,9 @@ import {
 } from "@/components/ui/select";
 import { LocationPicker } from "@/components/location-picker";
 import { SPECIES_OPTIONS } from "@/lib/labels";
+import { PILOT_ZONES } from "@/lib/geo/coverage";
+
+const PILOT_ZONE_NAMES = PILOT_ZONES.map((z) => z.name).join(", ");
 import type { CommunityReportActionState } from "@/app/moderacion/actions";
 import type { Database } from "@/types/database";
 
@@ -87,6 +91,8 @@ export function CommunityReportForm({
           <Input id="breed" name="breed" defaultValue={report.breed ?? ""} maxLength={80} />
         </div>
       </div>
+
+      <SexSizeFields sex={report.sex} size={report.size} />
 
       <div className="space-y-2">
         <Label htmlFor="color">Color y marcas</Label>
@@ -193,7 +199,8 @@ export function CommunityReportForm({
       {isDraft && (
         <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
           <input type="checkbox" name="notify" defaultChecked className="size-5 accent-primary" />
-          Avisar por notificación a los vecinos de Benito Juárez al publicar
+          Avisar por notificación a los vecinos al publicar (solo sale si el
+          pin está en {PILOT_ZONE_NAMES})
         </label>
       )}
 

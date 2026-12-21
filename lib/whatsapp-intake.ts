@@ -3,9 +3,9 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { downloadMedia, phoneVariants, sendText, type WaMessage } from "@/lib/whatsapp";
 import { extractCommunityReport, type Extraction } from "@/lib/community-extract";
-import { geocodeInBenitoJuarez } from "@/lib/geo/geocode";
+import { geocodeInMexico } from "@/lib/geo/geocode";
 import { coloniaCenter } from "@/lib/geo/colonias-bj";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico } from "@/lib/geo/coverage";
 import { SITE_URL } from "@/lib/site";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -107,10 +107,10 @@ export async function processWhatsAppMessage(msg: WaMessage): Promise<void> {
       await savePhoto(admin, reportId, msg.image.id);
     }
 
-    // 5. Ubicación compartida → pin exacto (si cae en BJ).
+    // 5. Ubicación compartida → pin exacto (si cae en México).
     if (msg.type === "location" && msg.location) {
       const { latitude: lat, longitude: lng } = msg.location;
-      if (isInBenitoJuarez(lat, lng)) {
+      if (isInMexico(lat, lng)) {
         await admin.from("community_reports").update({ lat, lng }).eq("id", reportId);
       }
     }
@@ -151,21 +151,52 @@ async function savePhoto(admin: Admin, reportId: string, mediaId: string) {
 }
 
 async function extractAndReply(admin: Admin, reportId: string, sender: string) {
+  const reviewUrl = `${SITE_URL}/moderacion/${reportId}`;
+  const result = await fillDraftWithAI(admin, reportId);
+
+  if (result === "empty") return;
+  if (result === "located-only") {
+    await sendText(sender, `Ubicación guardada en el borrador: ${reviewUrl}`);
+    return;
+  }
+  if (result === "skipped") return;
+  if (result === "failed") {
+    await sendText(
+      sender,
+      `Recibí el reporte pero no pude leerlo automáticamente. Complétalo a mano antes de publicar: ${reviewUrl}`
+    );
+    return;
+  }
+
+  const resumen = result.is_pet_report
+    ? `${SPECIES_ES[result.species] ?? "Animal"} ${KIND_ES[result.kind]}` +
+      (result.colonia ? ` en ${result.colonia}` : "")
+    : "Esto no parece un reporte de mascota";
+  await sendText(
+    sender,
+    `Borrador listo: ${resumen}. Revísalo y publícalo aquí: ${reviewUrl}`
+  );
+}
+
+/**
+ * Llena un borrador con lo que la IA lee de su texto y sus fotos, y le
+ * pone un primer pin. Lo usan el webhook de WhatsApp y el alta manual en
+ * /moderacion/nuevo. Nunca lanza.
+ */
+export async function fillDraftWithAI(
+  admin: Admin,
+  reportId: string
+): Promise<Extraction | "empty" | "located-only" | "skipped" | "failed"> {
   const { data: draft } = await admin
     .from("community_reports")
     .select("status, original_text, photo_urls, lat, lng, created_at")
     .eq("id", reportId)
     .single();
   // Si un moderador ya lo tocó en la app mientras tanto, no lo pisamos.
-  if (!draft || draft.status !== "draft") return;
-
-  const reviewUrl = `${SITE_URL}/moderacion/${reportId}`;
+  if (!draft || draft.status !== "draft") return "skipped";
 
   if (!draft.original_text && draft.photo_urls.length === 0) {
-    if (draft.lat != null) {
-      await sendText(sender, `Ubicación guardada en el borrador: ${reviewUrl}`);
-    }
-    return;
+    return draft.lat != null ? "located-only" : "empty";
   }
 
   const photos = await Promise.all(draft.photo_urls.slice(0, 4).map(fetchAsBase64));
@@ -174,14 +205,7 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
     photos: photos.filter((p): p is NonNullable<typeof p> => p !== null),
     receivedAt: new Date(draft.created_at),
   });
-
-  if (!extraction) {
-    await sendText(
-      sender,
-      `Recibí el reporte pero no pude leerlo automáticamente. Complétalo a mano antes de publicar: ${reviewUrl}`
-    );
-    return;
-  }
+  if (!extraction) return "failed";
 
   const located = draft.lat == null ? await locate(extraction) : null;
   const coords = located?.coords ?? null;
@@ -212,20 +236,15 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
       contact_name: extraction.contact_name,
       contact_phone: extraction.contact_phone,
       reward_amount: extraction.reward_amount,
+      sex: extraction.sex,
+      size: extraction.size === "unknown" ? null : extraction.size,
       ai_notes: notes.length ? notes.join(" ") : null,
       ...(coords ?? {}),
     })
     .eq("id", reportId)
     .eq("status", "draft");
 
-  const resumen = extraction.is_pet_report
-    ? `${SPECIES_ES[extraction.species] ?? "Animal"} ${KIND_ES[extraction.kind]}` +
-      (extraction.colonia ? ` en ${extraction.colonia}` : "")
-    : "Esto no parece un reporte de mascota";
-  await sendText(
-    sender,
-    `Borrador listo: ${resumen}. Revísalo y publícalo aquí: ${reviewUrl}`
-  );
+  return extraction;
 }
 
 /**
@@ -241,21 +260,24 @@ async function locate(
 
   if (extraction.has_street_reference && extraction.location_text) {
     const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
-    const coords = await geocodeInBenitoJuarez(query);
+    const coords = await geocodeInMexico(query);
     if (coords) return { coords, note: null };
   }
 
-  if (colonia && isInBenitoJuarez(colonia.lat, colonia.lng)) {
+  // La tabla de colonias es de la zona piloto (de ahí llega casi todo). Un
+  // homónimo de otra ciudad ("Del Valle" en Monterrey) caería aquí: el
+  // moderador ve la nota y mueve el pin.
+  if (colonia) {
     return {
       coords: { lat: colonia.lat, lng: colonia.lng },
       note: `Pin en el centro de la colonia ${colonia.name}: el reporte no da calles. Muévelo si sabes más.`,
     };
   }
 
-  // Colonia que no está en la tabla (nombre raro o fuera de BJ): último
-  // intento con el geocodificador.
+  // Colonia que no está en la tabla (nombre raro o de otra parte de
+  // México): último intento con el geocodificador.
   const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
-  return { coords: query ? await geocodeInBenitoJuarez(query) : null, note: null };
+  return { coords: query ? await geocodeInMexico(query) : null, note: null };
 }
 
 async function fetchAsBase64(url: string) {

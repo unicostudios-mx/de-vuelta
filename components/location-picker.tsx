@@ -6,15 +6,17 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
-import { isInBenitoJuarez, getBenitoJuarezPolygon } from "@/lib/geo/validate-bj";
-
-// Centro aproximado de la Alcaldía Benito Juárez.
-const BJ_CENTER: [number, number] = [-99.163, 19.372];
+import {
+  isInMexico,
+  OUTSIDE_COVERAGE_ERROR,
+  PRIMARY_ZONE,
+} from "@/lib/geo/coverage";
 
 type Coords = { lat: number; lng: number };
 
 /**
- * Mapa para elegir una ubicación dentro de Benito Juárez.
+ * Mapa para elegir una ubicación en México. Arranca centrado en la zona
+ * piloto; con "Usar mi ubicación actual" salta a donde esté el usuario.
  * Reutilizable: Fase 3 lo usa para "última vez vista"; Fase 4 lo usará
  * para avistamientos. Expone la coordenada elegida como inputs hidden
  * lat/lng para que el <form> padre la mande a la Server Action.
@@ -44,7 +46,7 @@ export function LocationPicker({
   const [geoError, setGeoError] = useState<string | null>(null);
 
   // En la calle, con la mascota recién perdida, encontrar tu esquina en un
-  // mapa a zoom de alcaldía cuesta. El GPS del teléfono lo resuelve en un
+  // mapa a zoom de ciudad cuesta. El GPS del teléfono lo resuelve en un
   // toque; el punto se puede ajustar después tocando el mapa.
   const useMyLocation = () => {
     setGeoError(null);
@@ -57,9 +59,9 @@ export function LocationPicker({
       (pos) => {
         setLocating(false);
         const { latitude: lat, longitude: lng } = pos.coords;
-        if (!isInBenitoJuarez(lat, lng)) {
+        if (!isInMexico(lat, lng)) {
           setGeoError(
-            "Tu ubicación está fuera de Benito Juárez. Toca el mapa para marcar el punto."
+            "Tu ubicación está fuera de México. Toca el mapa para marcar el punto."
           );
           return;
         }
@@ -84,31 +86,12 @@ export function LocationPicker({
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: "mapbox://styles/mapbox/streets-v12",
-      center: initial ? [initial.lng, initial.lat] : BJ_CENTER,
+      center: initial ? [initial.lng, initial.lat] : PRIMARY_ZONE.center,
       zoom: initial ? 15 : 12.5,
     });
 
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-    map.on("load", () => {
-      map.addSource("bj-boundary", {
-        type: "geojson",
-        data: getBenitoJuarezPolygon(),
-      });
-      map.addLayer({
-        id: "bj-fill",
-        type: "fill",
-        source: "bj-boundary",
-        paint: { "fill-color": "#0F766E", "fill-opacity": 0.06 },
-      });
-      map.addLayer({
-        id: "bj-line",
-        type: "line",
-        source: "bj-boundary",
-        paint: { "line-color": "#0F766E", "line-width": 2 },
-      });
-    });
 
     const placeMarker = (lngLat: mapboxgl.LngLat) => {
       if (!markerRef.current) {
@@ -133,7 +116,7 @@ export function LocationPicker({
     if (!readOnly) {
       map.on("click", (e) => {
         const { lat, lng } = e.lngLat;
-        if (!isInBenitoJuarez(lat, lng)) {
+        if (!isInMexico(lat, lng)) {
           setOutsideWarning(true);
           return;
         }
@@ -175,7 +158,7 @@ export function LocationPicker({
       <div
         ref={containerRef}
         className="h-72 w-full rounded-md border border-border"
-        aria-label="Mapa de Benito Juárez"
+        aria-label="Mapa para marcar la ubicación"
       />
       {!readOnly && (
         <>
@@ -186,9 +169,7 @@ export function LocationPicker({
           </p>
           {geoError && <p className="text-sm text-destructive">{geoError}</p>}
           {outsideWarning && (
-            <p className="text-sm text-destructive">
-              La ubicación debe estar dentro de Benito Juárez.
-            </p>
+            <p className="text-sm text-destructive">{OUTSIDE_COVERAGE_ERROR}</p>
           )}
           <input type="hidden" name="lat" value={coords?.lat ?? ""} />
           <input type="hidden" name="lng" value={coords?.lng ?? ""} />

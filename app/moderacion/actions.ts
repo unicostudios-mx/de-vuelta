@@ -4,9 +4,10 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { fillDraftWithAI } from "@/lib/whatsapp-intake";
 import { isModerator } from "@/lib/moderator";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico, OUTSIDE_COVERAGE_ERROR, pilotZoneFor } from "@/lib/geo/coverage";
 import { notifyCommunityReport } from "@/lib/notifications";
 import type { Database } from "@/types/database";
 
@@ -28,6 +29,11 @@ const schema = z.object({
   petName: optionalText(80),
   breed: optionalText(80),
   color: optionalText(120),
+  sex: z.enum(["male", "female", "unknown"]).default("unknown"),
+  size: z
+    .enum(["small", "medium", "large", "unknown"])
+    .default("unknown")
+    .transform((v) => (v === "unknown" ? null : v)),
   description: optionalText(1000),
   colonia: optionalText(80),
   locationText: optionalText(300),
@@ -80,9 +86,9 @@ export async function saveCommunityReport(
   const d = parsed.data;
 
   const hasLocation = d.lat !== null && d.lng !== null;
-  // Invariante geográfico: nada fuera de BJ entra a la base.
-  if (hasLocation && !isInBenitoJuarez(d.lat!, d.lng!)) {
-    return { error: "La ubicación debe estar dentro de Benito Juárez." };
+  // Invariante geográfico: nada fuera de México entra a la base.
+  if (hasLocation && !isInMexico(d.lat!, d.lng!)) {
+    return { error: OUTSIDE_COVERAGE_ERROR };
   }
 
   const { data: current } = await supabase
@@ -111,6 +117,8 @@ export async function saveCommunityReport(
       pet_name: d.petName,
       breed: d.breed,
       color: d.color,
+      sex: d.sex,
+      size: d.size,
       description: d.description,
       colonia: d.colonia,
       location_text: d.locationText,
@@ -134,13 +142,17 @@ export async function saveCommunityReport(
     return { error: "No se pudo guardar. Intenta de nuevo." };
   }
 
-  if (publishing && d.notify === "on") {
+  // El push va a todos los suscritos: solo tiene sentido dentro de una zona
+  // piloto (ahí están los vecinos). Fuera, el reporte se publica sin push.
+  const zone = hasLocation ? pilotZoneFor(d.lat!, d.lng!) : null;
+  if (publishing && d.notify === "on" && zone) {
     after(() =>
       notifyCommunityReport({
         reportId: id,
         kind: d.kind,
         species: d.species,
         colonia: d.colonia,
+        zoneName: zone.name,
         petName: d.petName,
       })
     );
@@ -180,4 +192,69 @@ export async function resolveCommunityReport(id: string) {
 /** Regresa un publicado a borrador (se publicó con un error). */
 export async function unpublishCommunityReport(id: string) {
   await setStatus(id, ["published"], { status: "draft", published_at: null });
+}
+
+const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_PHOTOS = 6;
+
+/**
+ * Alta manual de un reporte de la comunidad: el moderador sube la captura
+ * o el cartel (de un grupo de WhatsApp, de Facebook, de la calle) y, si
+ * quiere, pega el texto. Se crea un BORRADOR, la IA lo llena igual que
+ * con el bot de WhatsApp y el moderador lo revisa antes de publicar.
+ */
+export async function createCommunityReport(
+  prevState: CommunityReportActionState,
+  formData: FormData
+): Promise<CommunityReportActionState> {
+  const ctx = await requireModerator();
+  if (!ctx) return { error: "Solo los moderadores pueden agregar reportes." };
+
+  const text = String(formData.get("text") ?? "").trim().slice(0, 4000) || null;
+  const photos = formData
+    .getAll("photos")
+    .filter((f): f is File => f instanceof File && f.size > 0);
+  if (photos.length > MAX_PHOTOS) return { error: `Máximo ${MAX_PHOTOS} fotos por reporte.` };
+  if (photos.some((f) => !PHOTO_TYPES.has(f.type))) {
+    return { error: "Solo fotos JPEG, PNG o WebP." };
+  }
+  if (!text && photos.length === 0) {
+    return { error: "Sube la captura o pega el texto de la publicación." };
+  }
+
+  // Sin policy de insert para authenticated (0010): escribe el service
+  // role, ya verificado arriba que quien llama es moderador.
+  const admin = createAdminClient();
+  const { data: created, error } = await admin
+    .from("community_reports")
+    .insert({ forwarded_by: ctx.user.id, original_text: text })
+    .select("id")
+    .single();
+  if (error || !created) {
+    console.error("[moderacion] insert", error);
+    return { error: "No se pudo crear el borrador. Intenta de nuevo." };
+  }
+
+  const urls: string[] = [];
+  for (const photo of photos) {
+    const ext = photo.type.split("/")[1].replace("jpeg", "jpg");
+    const path = `${created.id}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await admin.storage
+      .from("community-photos")
+      .upload(path, photo, { contentType: photo.type });
+    if (upErr) {
+      console.error("[moderacion] foto", upErr);
+      continue;
+    }
+    urls.push(admin.storage.from("community-photos").getPublicUrl(path).data.publicUrl);
+  }
+  if (urls.length) {
+    await admin.from("community_reports").update({ photo_urls: urls }).eq("id", created.id);
+  }
+
+  // La IA tarda ~10-20 s; el moderador espera en el botón.
+  await fillDraftWithAI(admin, created.id);
+
+  revalidatePath("/moderacion");
+  redirect(`/moderacion/${created.id}`);
 }

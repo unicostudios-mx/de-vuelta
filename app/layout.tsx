@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "De Vuelta",
   description:
-    "Red hiperlocal para reunir mascotas perdidas con sus dueños en la Alcaldía Benito Juárez, CDMX.",
+    "Red vecinal para reunir mascotas perdidas con sus dueños en todo México.",
   applicationName: "De Vuelta",
-  keywords: ["mascotas perdidas", "Benito Juárez", "CDMX", "rescate animal"],
+  keywords: ["mascotas perdidas", "México", "CDMX", "Benito Juárez", "rescate animal"],
   authors: [{ name: "Unico Studios" }],
   manifest: "/manifest.json",
   icons: {

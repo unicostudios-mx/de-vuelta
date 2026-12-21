@@ -6,7 +6,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { LocationPicker } from "@/components/location-picker";
-import { SPECIES_LABELS, formatRelative } from "@/lib/labels";
+import { SPECIES_LABELS, formatRelative, sexLabel, sizeLabel } from "@/lib/labels";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
@@ -36,7 +36,7 @@ export async function generateMetadata({
     .maybeSingle();
   if (!r) return { title: "Reporte no disponible — De Vuelta" };
   const title = `${titleFor(r)} — De Vuelta`;
-  const description = `${r.colonia ?? "Benito Juárez"}. Reporte compartido por vecinos.`;
+  const description = `${r.colonia ? `${r.colonia}. ` : ""}Reporte compartido por vecinos.`;
   return { title, description, openGraph: { title, description, locale: "es_MX" } };
 }
 
@@ -66,7 +66,13 @@ export default async function ReporteComunidadPage({
     : null;
 
   const found = r.kind === "found";
-  const señas = [SPECIES_LABELS[r.species ?? ""] ?? r.species, r.breed, r.color]
+  const señas = [
+    SPECIES_LABELS[r.species ?? ""] ?? r.species,
+    sexLabel(r.sex),
+    sizeLabel(r.size),
+    r.breed,
+    r.color,
+  ]
     .filter(Boolean)
     .join(" · ");
 

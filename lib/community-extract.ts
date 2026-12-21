@@ -25,14 +25,20 @@ export const Extraction = z.object({
   pet_name: nullableText("Nombre del animal, solo si el mensaje lo dice"),
   breed: nullableText("Raza o cruza, si se menciona o es evidente en la foto"),
   color: nullableText("Color y marcas visibles, breve"),
+  sex: z
+    .enum(["male", "female", "unknown"])
+    .describe("Sexo solo si el mensaje lo dice ('macho', 'hembra', 'perrita', 'gatita'); unknown si no"),
+  size: z
+    .enum(["small", "medium", "large", "unknown"])
+    .describe("Tamaño si el mensaje lo dice o es claro en la foto (chico, mediano, grande); unknown si no"),
   description: nullableText(
     "Señas útiles para reconocerlo (tamaño, collar, ropa, cicatrices, comportamiento), 1-3 frases, en español neutro. Sin teléfonos ni direcciones exactas."
   ),
   colonia: nullableText(
-    "Colonia de la Alcaldía Benito Juárez donde se perdió o se encontró, con su nombre oficial (p. ej. 'Narvarte Poniente', 'Del Valle Centro')"
+    "Colonia donde se perdió o se encontró, con su nombre oficial (p. ej. 'Narvarte Poniente', 'Del Valle Centro'). Solo la colonia, sin alcaldía, municipio ni ciudad."
   ),
   location_text: nullableText(
-    "Referencia de ubicación tal como viene: calles, cruces, parques, comercios. Se usa para ubicar el pin en el mapa."
+    "Referencia de ubicación tal como viene: calles, cruces, parques, comercios. Si el mensaje nombra alcaldía, municipio, ciudad o estado, inclúyelos al final. Se usa para ubicar el pin en el mapa."
   ),
   has_street_reference: z
     .boolean()
@@ -48,7 +54,7 @@ export const Extraction = z.object({
   ),
   reward_amount: z.number().nullable().describe("Recompensa en pesos, si se ofrece"),
   notes_for_moderator: nullableText(
-    "Dudas o cosas que el moderador debe verificar (datos contradictorios, foto que no coincide, fuera de Benito Juárez, posible duplicado). Null si todo es claro."
+    "Dudas o cosas que el moderador debe verificar (datos contradictorios, foto que no coincide, fuera de México, posible duplicado). Null si todo es claro."
   ),
 });
 
@@ -89,7 +95,7 @@ export async function extractCommunityReport(
     content.push({
       type: "text",
       text:
-        `Mensaje(s) reenviado(s) desde un grupo vecinal de WhatsApp de la Alcaldía Benito Juárez, CDMX. ` +
+        `Publicación de un grupo vecinal (WhatsApp o Facebook) de México, reenviada o capturada por un moderador. La mayoría viene de la Alcaldía Benito Juárez, CDMX, pero puede ser de cualquier parte del país. Muchas son carteles donde los datos vienen dentro de la imagen. ` +
         `Se recibieron el ${nowFmt.format(input.receivedAt)} (hora de CDMX); ` +
         `úsalo para resolver fechas relativas como "ayer" o "hoy en la mañana".\n\n` +
         (input.texts.length

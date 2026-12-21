@@ -3,7 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -48,7 +50,7 @@ export function ExpressReportForm() {
 
         <div className="space-y-2">
           <Label htmlFor="photos">Foto (la más clara que tengas)</Label>
-          <Input id="photos" name="photos" type="file" accept="image/*" multiple />
+          <PhotoInput id="photos" name="photos" multiple />
           <p className="text-xs text-muted-foreground">
             Es lo que más ayuda: los vecinos reconocen caras, no descripciones.
           </p>
@@ -92,6 +94,8 @@ export function ExpressReportForm() {
             <Input id="breed" name="breed" maxLength={80} placeholder="Mestiza" />
           </div>
         </div>
+
+        <SexSizeFields />
       </fieldset>
 
       <fieldset className="space-y-5">

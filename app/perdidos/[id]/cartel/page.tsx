@@ -7,6 +7,7 @@ import { PrintButton } from "@/components/print-button";
 import { Logo } from "@/components/logo";
 import { SPECIES_LABELS, formatRelative } from "@/lib/labels";
 import { SITE_URL } from "@/lib/site";
+import { placeSuffix } from "@/lib/geo/coverage";
 
 export const metadata = { title: "Cartel — De Vuelta" };
 
@@ -40,6 +41,7 @@ export default async function CartelPage({
     .maybeSingle();
 
   if (!report) notFound();
+  const place = placeSuffix(report.approx_lat, report.approx_lng);
 
   const url = `${SITE_URL}/perdidos/${id}`;
   const qrSvg = await QRCode.toString(url, {
@@ -74,7 +76,7 @@ export default async function CartelPage({
           ¿Me has visto?
         </p>
         <p className="mt-1 text-lg font-semibold">
-          Me perdí en Benito Juárez
+          {place ? `Me perdí${place}` : "Ayúdame a volver a casa"}
         </p>
 
         {report.photo_urls?.[0] && (

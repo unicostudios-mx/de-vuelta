@@ -10,7 +10,7 @@ export default function Home() {
         <LogoMark className="size-12" tone="blanco" />
       </span>
       <h1 className="mb-8 max-w-md text-[2rem] leading-[1.08] font-bold text-foreground sm:text-4xl">
-        Cuando una mascota se pierde en Benito Juárez,{" "}
+        Cuando una mascota se pierde,{" "}
         <span className="text-primary">toda la colonia la busca.</span>
       </h1>
 
@@ -58,7 +58,7 @@ export default function Home() {
       </p>
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Piloto en Alcaldía Benito Juárez, CDMX
+        Para todo México · Empezamos en la Alcaldía Benito Juárez, CDMX
       </p>
     </main>
   );

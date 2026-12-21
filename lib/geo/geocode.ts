@@ -1,35 +1,26 @@
 import "server-only";
 
 import { publicEnv } from "@/lib/env";
-import { getBenitoJuarezPolygon, isInBenitoJuarez } from "@/lib/geo/validate-bj";
-
-// Caja que envuelve el polígono de BJ, calculada una vez. Mapbox la usa
-// para no devolver una "Calle Uxmal" de otro estado.
-const BJ_BBOX = (() => {
-  const ring = getBenitoJuarezPolygon().geometry.coordinates[0];
-  const lngs = ring.map((p) => p[0]);
-  const lats = ring.map((p) => p[1]);
-  return [
-    Math.min(...lngs),
-    Math.min(...lats),
-    Math.max(...lngs),
-    Math.max(...lats),
-  ].join(",");
-})();
+import { isInMexico, PRIMARY_ZONE } from "@/lib/geo/coverage";
 
 /**
  * Convierte una referencia escrita ("Uxmal y Av. Universidad, Narvarte")
- * en coordenadas dentro de Benito Juárez. Es solo un punto de partida
- * para el moderador, que lo corrige en el mapa: si el resultado cae fuera
- * de BJ o algo falla, devuelve null y el moderador lo marca a mano.
+ * en coordenadas en México. Es solo un punto de partida para el moderador,
+ * que lo corrige en el mapa: si el resultado cae fuera de México o algo
+ * falla, devuelve null y el moderador lo marca a mano.
+ *
+ * La búsqueda abarca todo el país, con preferencia por la zona piloto
+ * principal: casi todo lo que llega viene de ahí, y una referencia sin
+ * ciudad ("Uxmal y Universidad") debe caer en la Narvarte y no en otro
+ * estado. Si el texto nombra otra ciudad, Mapbox la respeta.
  */
-export async function geocodeInBenitoJuarez(
+export async function geocodeInMexico(
   query: string
 ): Promise<{ lat: number; lng: number } | null> {
   try {
     const url = new URL("https://api.mapbox.com/search/geocode/v6/forward");
-    url.searchParams.set("q", `${query}, Benito Juárez, Ciudad de México`);
-    url.searchParams.set("bbox", BJ_BBOX);
+    url.searchParams.set("q", query);
+    url.searchParams.set("proximity", PRIMARY_ZONE.center.join(","));
     url.searchParams.set("country", "mx");
     url.searchParams.set("language", "es");
     url.searchParams.set("limit", "1");
@@ -46,7 +37,7 @@ export async function geocodeInBenitoJuarez(
     const coords = body.features?.[0]?.geometry?.coordinates;
     if (!coords) return null;
     const [lng, lat] = coords;
-    return isInBenitoJuarez(lat, lng) ? { lat, lng } : null;
+    return isInMexico(lat, lng) ? { lat, lng } : null;
   } catch (err) {
     console.error("[geocode] falló", err);
     return null;

@@ -5,8 +5,8 @@
 
 ## Qué es
 
-PWA hiperlocal para reunir mascotas perdidas con sus dueños en la Alcaldía
-Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
+PWA vecinal para reunir mascotas perdidas con sus dueños en todo México,
+con piloto en la Alcaldía Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
 Repo: `unicostudios-mx/vecino-peludo`, rama de trabajo: `main` (push directo,
 NO crear ramas `Codex/` sin permiso explícito).
 
@@ -24,7 +24,7 @@ NO crear ramas `Codex/` sin permiso explícito).
 npm run dev              # dev server (Turbopack)
 npm run build            # build producción (webpack — Serwist lo requiere; NO usar --turbopack)
 npm run lint             # ESLint
-npm run validate-polygon # prueba el polígono BJ (3 casos)
+npm run validate-polygon # prueba los polígonos (BJ y México)
 supabase db push         # aplica migraciones pendientes (CLI ya linkeado al proyecto)
 supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ```
@@ -54,7 +54,9 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ## Reglas del proyecto
 
 1. **Invariante geográfico**: toda coordenada se valida con
-   `isInBenitoJuarez()` (`lib/geo/validate-bj.ts`) antes de escribir en DB.
+   `isInMexico()` (`lib/geo/coverage.ts`) antes de escribir en DB. La app
+   cubre todo México; Benito Juárez es la zona piloto (`PILOT_ZONES`), no
+   un límite. No escribir textos de UI que la acoten a BJ.
 2. **Migraciones inmutables**: nunca editar una migración ya aplicada; crear
    la siguiente numerada. Mostrar el SQL al usuario antes de aplicarlo.
 3. **Privacidad**: ubicaciones exactas nunca se exponen públicamente.

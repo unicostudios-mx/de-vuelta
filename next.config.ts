@@ -21,6 +21,14 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "cfjlnamzhpusmnpkuelf.supabase.co";
 
 const nextConfig: NextConfig = {
+  // Las fotos viajan dentro de Server Actions, cuyo límite por defecto es
+  // 1 MB: una sola foto de teléfono lo rebasa y la acción truena antes de
+  // correr ("Algo salió mal"). PhotoInput las comprime en el navegador;
+  // esto es el colchón por si alguna llega sin comprimir. 4 MB queda bajo
+  // el tope de 4.5 MB por request de Vercel.
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   // El dominio viejo manda todo al propio (links compartidos y carteles
   // impresos antes del cambio siguen funcionando). /api queda fuera: los
   // webhooks (Meta) no siguen redirecciones en un POST.

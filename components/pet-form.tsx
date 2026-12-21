@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -62,6 +64,8 @@ export function PetForm({
         </Select>
       </div>
 
+      <SexSizeFields sex={pet?.sex} size={pet?.size} />
+
       <div className="space-y-2">
         <Label htmlFor="breed">Raza (opcional)</Label>
         <Input id="breed" name="breed" defaultValue={pet?.breed ?? ""} maxLength={80} />
@@ -105,7 +109,7 @@ export function PetForm({
         <Label htmlFor="photos">
           {pet ? "Agregar más fotos (opcional)" : "Fotos (opcional)"}
         </Label>
-        <Input id="photos" name="photos" type="file" accept="image/*" multiple />
+        <PhotoInput id="photos" name="photos" multiple />
       </div>
 
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}

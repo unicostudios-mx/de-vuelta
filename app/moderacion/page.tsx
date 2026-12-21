@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { isModerator } from "@/lib/moderator";
 import { SPECIES_LABELS, formatRelative } from "@/lib/labels";
@@ -31,10 +32,16 @@ export default async function ModeracionPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">Moderación</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Reportes que llegaron reenviados por WhatsApp. Revisa lo que llenó la IA, ubica el
-        punto en el mapa y publica.
+      <p className="mb-4 text-sm text-muted-foreground">
+        Reportes que llegaron reenviados por WhatsApp o que subiste aquí. Revisa lo que llenó
+        la IA, ubica el punto en el mapa y publica.
       </p>
+      <Button asChild className="mb-6">
+        <Link href="/moderacion/nuevo">
+          <Plus aria-hidden />
+          Nuevo reporte desde captura
+        </Link>
+      </Button>
 
       <Section title={`Por revisar (${drafts.length})`} empty="No hay borradores pendientes.">
         {drafts.map((r) => (

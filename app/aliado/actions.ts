@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { storageSafeName } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -73,7 +74,7 @@ async function uploadPhotos(
     if (!(entry instanceof File) || entry.size === 0) continue;
     // La carpeta es el id del ALIADO (no del usuario): así lo exige la
     // policy de storage de la 0008.
-    const path = `${partnerId}/${crypto.randomUUID()}-${entry.name}`;
+    const path = `${partnerId}/${crypto.randomUUID()}-${storageSafeName(entry.name)}`;
     const { error } = await supabase.storage.from("adoption-photos").upload(path, entry);
     if (error) throw new Error("upload failed");
     urls.push(supabase.storage.from("adoption-photos").getPublicUrl(path).data.publicUrl);
