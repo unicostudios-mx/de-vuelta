@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { fillDraftWithAI } from "@/lib/whatsapp-intake";
 import { isModerator } from "@/lib/moderator";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico, OUTSIDE_COVERAGE_ERROR, pilotZoneFor } from "@/lib/geo/coverage";
 import { notifyCommunityReport } from "@/lib/notifications";
 import type { Database } from "@/types/database";
 
@@ -81,9 +81,9 @@ export async function saveCommunityReport(
   const d = parsed.data;
 
   const hasLocation = d.lat !== null && d.lng !== null;
-  // Invariante geográfico: nada fuera de BJ entra a la base.
-  if (hasLocation && !isInBenitoJuarez(d.lat!, d.lng!)) {
-    return { error: "La ubicación debe estar dentro de Benito Juárez." };
+  // Invariante geográfico: nada fuera de México entra a la base.
+  if (hasLocation && !isInMexico(d.lat!, d.lng!)) {
+    return { error: OUTSIDE_COVERAGE_ERROR };
   }
 
   const { data: current } = await supabase
@@ -135,13 +135,17 @@ export async function saveCommunityReport(
     return { error: "No se pudo guardar. Intenta de nuevo." };
   }
 
-  if (publishing && d.notify === "on") {
+  // El push va a todos los suscritos: solo tiene sentido dentro de una zona
+  // piloto (ahí están los vecinos). Fuera, el reporte se publica sin push.
+  const zone = hasLocation ? pilotZoneFor(d.lat!, d.lng!) : null;
+  if (publishing && d.notify === "on" && zone) {
     after(() =>
       notifyCommunityReport({
         reportId: id,
         kind: d.kind,
         species: d.species,
         colonia: d.colonia,
+        zoneName: zone.name,
         petName: d.petName,
       })
     );

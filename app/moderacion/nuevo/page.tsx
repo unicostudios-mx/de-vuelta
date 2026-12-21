@@ -25,7 +25,7 @@ export default async function NuevoReportePage() {
       <h1 className="mt-4 mb-2 text-2xl font-bold text-foreground">Nuevo reporte</h1>
       <p className="mb-6 text-sm text-muted-foreground">
         Para publicaciones que viste en otro grupo, en Facebook o en un cartel en la calle.
-        Sube un reporte a la vez: solo mascotas perdidas o encontradas en Benito Juárez.
+        Sube un reporte a la vez: solo mascotas perdidas o encontradas en México.
       </p>
       <NewCommunityReportForm action={createCommunityReport} />
     </main>

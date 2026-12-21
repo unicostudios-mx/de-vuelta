@@ -6,7 +6,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import {
+  isInMexico,
+  OUTSIDE_COVERAGE_ERROR,
+  RESCUE_PARTNER_RADIUS_M,
+} from "@/lib/geo/coverage";
 import { notifyRescueCase } from "@/lib/notifications";
 import { puedeReportarRescate } from "@/lib/rate-limit";
 import { RESCUE_CONDITION_LABELS } from "@/lib/labels";
@@ -44,8 +48,8 @@ export async function createRescueCase(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   // Invariante geográfico: la validación del cliente es UX; esta protege la DB.
-  if (!isInBenitoJuarez(parsed.data.lat, parsed.data.lng)) {
-    return { error: "La ubicación debe estar dentro de Benito Juárez." };
+  if (!isInMexico(parsed.data.lat, parsed.data.lng)) {
+    return { error: OUTSIDE_COVERAGE_ERROR };
   }
 
   // Antes de subir la foto, igual que los avistamientos.
@@ -89,14 +93,22 @@ export async function createRescueCase(
     return { error: "No se pudo enviar el reporte. Intenta de nuevo." };
   }
 
-  // Push a los aliados después de responder. La lista de cuentas de
-  // aliados se lee con el admin client: un vecino no puede leer partners.
+  // Push a los aliados cercanos después de responder. La lista de cuentas
+  // de aliados se lee con el admin client: un vecino no puede leer partners.
   after(async () => {
     try {
       const admin = createAdminClient();
+      const { data: nearby } = await admin.rpc("partners_nearby", {
+        p_lat: parsed.data.lat,
+        p_lng: parsed.data.lng,
+        p_radius_m: RESCUE_PARTNER_RADIUS_M,
+      });
+      const ids = (nearby ?? []).map((p) => p.id);
+      if (ids.length === 0) return;
       const { data: partners } = await admin
         .from("partners")
         .select("user_id")
+        .in("id", ids)
         .eq("active", true)
         .not("user_id", "is", null);
       await notifyRescueCase({

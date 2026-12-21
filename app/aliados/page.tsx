@@ -51,7 +51,7 @@ export default async function AliadosPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">
-        Aliados en Benito Juárez
+        Veterinarias y refugios aliados
       </h1>
       <p className="mb-6 text-sm text-muted-foreground">
         Veterinarias, refugios y rescatistas verificados por De Vuelta. Si
@@ -59,7 +59,7 @@ export default async function AliadosPage({
         <Link href="/rescates/nuevo" className="text-primary underline">
           repórtalo aquí
         </Link>{" "}
-        y les avisamos a todos.
+        y les avisamos a los más cercanos.
       </p>
 
       <NearFilter filter={filter} extraParams={{ tipo }} />
@@ -85,7 +85,7 @@ export default async function AliadosPage({
         <p className="text-muted-foreground">
           {filter.active || tipo
             ? "No hay aliados con ese filtro. Prueba con un radio más amplio."
-            : "Todavía no hay aliados publicados. Estamos sumando a las primeras veterinarias y refugios de la alcaldía."}
+            : "Todavía no hay aliados publicados. Estamos sumando a las primeras veterinarias y refugios, empezando por Benito Juárez, CDMX."}
         </p>
       ) : (
         <>
@@ -95,7 +95,7 @@ export default async function AliadosPage({
               key={JSON.stringify([params.lat, params.lng, params.km, tipo])}
               pins={pins}
               origin={filter.active ? { lat: filter.lat, lng: filter.lng } : undefined}
-              ariaLabel="Mapa de aliados en Benito Juárez"
+              ariaLabel="Mapa de aliados"
             />
           </div>
 

@@ -53,12 +53,12 @@ export default async function RescatesPage({
 
       {!cases || cases.length === 0 ? (
         <p className="text-muted-foreground">
-          No has reportado ningún caso. Si ves un animal herido o abandonado
-          en Benito Juárez,{" "}
+          No has reportado ningún caso. Si ves un animal herido o
+          abandonado,{" "}
           <Link href="/rescates/nuevo" className="text-primary underline">
             repórtalo aquí
           </Link>{" "}
-          y les avisamos a los refugios y veterinarias aliados.
+          y les avisamos a los refugios y veterinarias aliados cercanos.
         </p>
       ) : (
         <div className="space-y-4">

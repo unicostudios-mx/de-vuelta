@@ -30,3 +30,29 @@ Portal de Datos Abiertos CDMX:
 - Punto Del Valle (19.3899, -99.1707): dentro ✓
 - Punto Narvarte (19.3935, -99.1567): dentro ✓
 - Punto Coyoacán (19.3467, -99.1618): fuera ✓
+
+---
+
+# Fuente del polígono — México (cobertura nacional)
+
+## Archivo: `mexico.geojson`
+
+| Campo | Valor |
+|---|---|
+| **Fuente** | Natural Earth 10m Admin 0 – Countries (`ne_10m_admin_0_countries`, feature `ADM0_A3 = MEX`) |
+| **URL de descarga** | https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson |
+| **Fecha de descarga** | 2026-12-21 |
+| **Licencia** | Dominio público (Natural Earth) |
+
+## Proceso
+
+Con shapely: `buffer(0.01°)` (~1 km, para no rechazar playas, muelles ni
+la orilla de la frontera), `simplify(0.003°)` y coordenadas a 4 decimales.
+Resultado: MultiPolygon de 4,250 puntos, 83 KB. Es la frontera del
+invariante (`isInMexico()`); no se dibuja en ningún mapa.
+
+## Verificación
+
+Dentro: CDMX, Monterrey, Cancún (centro y zona hotelera), Playa del Carmen,
+Progreso, Cozumel, La Paz, Tapachula, Tijuana, Ciudad Juárez.
+Fuera: San Diego, San Ysidro, El Paso, Ciudad de Guatemala.

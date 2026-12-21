@@ -29,7 +29,7 @@ export function ShareReport({
     setCanShare(typeof navigator !== "undefined" && "share" in navigator);
   }, []);
 
-  const text = `Se busca a ${petName} en Benito Juárez. Si la viste, avisa aquí:`;
+  const text = `Se busca a ${petName}. Si la viste, avisa aquí:`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
 
   const share = async () => {

@@ -39,8 +39,9 @@ description: >
 El detalle completo vive en `CLAUDE.md`; el resumen que más se olvida:
 
 - **Invariante geográfico**: toda coordenada (mascota, reporte, avistamiento)
-  se valida con `isInBenitoJuarez()` (`lib/geo/validate-bj.ts`) antes de
-  escribir en la base de datos. Fuera de Benito Juárez se rechaza.
+  se valida con `isInMexico()` (`lib/geo/coverage.ts`) antes de escribir
+  en la base de datos. Fuera de México se rechaza. Benito Juárez es la
+  zona piloto (desde 2026-12-21 la app cubre todo el país).
 - **Migraciones inmutables**: nunca editar una migración ya aplicada — crear
   la siguiente numerada en `supabase/migrations/`. Mostrar el SQL completo
   al usuario y esperar su confirmación antes de correr `supabase db push`

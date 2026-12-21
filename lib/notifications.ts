@@ -56,18 +56,23 @@ const SPECIES_ES: Record<string, string> = {
   other: "mascota",
 };
 
-/** Broadcast a todo BJ suscrito cuando se publica un reporte nuevo. */
+/**
+ * Broadcast a todos los suscritos cuando se publica un reporte nuevo.
+ * Solo se llama para reportes dentro de una zona piloto: el push todavía
+ * no sabe dónde vive cada suscriptor.
+ */
 export async function notifyNewReport(args: {
   reportId: string;
   petName: string;
   species?: string | null;
   color?: string | null;
+  zoneName: string;
 }): Promise<void> {
   const especie = args.species ? SPECIES_ES[args.species] ?? args.species : null;
   const señas = [especie, args.color].filter(Boolean).join(", ");
   await sendPush({
     headings: "🔴 Mascota perdida cerca de ti",
-    contents: `${args.petName}${señas ? ` (${señas})` : ""} se perdió en Benito Juárez. Si la ves, avisa.`,
+    contents: `${args.petName}${señas ? ` (${señas})` : ""} se perdió en ${args.zoneName}. Si la ves, avisa.`,
     url: `${SITE_URL}/perdidos/${args.reportId}`,
     target: { included_segments: ["Total Subscriptions"] },
   });
@@ -131,7 +136,7 @@ export async function notifyAdoptionStatus(args: {
   });
 }
 
-/** A todos los aliados con cuenta, cuando un vecino reporta un rescate. */
+/** A los aliados cercanos con cuenta, cuando un vecino reporta un rescate. */
 export async function notifyRescueCase(args: {
   partnerUserIds: string[];
   caseId: string;
@@ -139,7 +144,7 @@ export async function notifyRescueCase(args: {
 }): Promise<void> {
   if (args.partnerUserIds.length === 0) return;
   await sendPush({
-    headings: "🆘 Animal necesita ayuda en Benito Juárez",
+    headings: "🆘 Animal necesita ayuda cerca de ti",
     contents: `${args.conditionLabel}. Un vecino lo reportó; ve la ubicación exacta.`,
     url: `${SITE_URL}/aliado/rescates/${args.caseId}`,
     target: {
@@ -174,16 +179,20 @@ export async function notifyRescueUpdate(args: {
 
 // ── Reportes reenviados por WhatsApp ────────────────────────────────────
 
-/** Broadcast a todo BJ cuando un moderador publica un reporte de la comunidad. */
+/**
+ * Broadcast a todos los suscritos cuando un moderador publica un reporte de
+ * la comunidad. Igual que notifyNewReport: solo dentro de una zona piloto.
+ */
 export async function notifyCommunityReport(args: {
   reportId: string;
   kind: string;
   species: string;
   colonia?: string | null;
+  zoneName: string;
   petName?: string | null;
 }): Promise<void> {
   const especie = SPECIES_ES[args.species] ?? "mascota";
-  const zona = args.colonia ? ` en ${args.colonia}` : " en Benito Juárez";
+  const zona = ` en ${args.colonia ?? args.zoneName}`;
   const lost = args.kind === "lost";
   await sendPush({
     headings: lost ? "🔴 Mascota perdida cerca de ti" : "🟢 Encontraron una mascota",

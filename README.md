@@ -1,6 +1,6 @@
 # De Vuelta
 
-App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate de animales callejeros en la Alcaldía Benito Juárez, CDMX.
+App vecinal para reunir mascotas perdidas con sus dueños y coordinar rescate de animales callejeros en todo México. El piloto arranca en la Alcaldía Benito Juárez, CDMX.
 
 Proyecto desarrollado por [Unico Studios](https://github.com/unicostudios-mx).
 
@@ -20,8 +20,8 @@ Proyecto desarrollado por [Unico Studios](https://github.com/unicostudios-mx).
 - [`docs/`](./docs) — validación, aliados, marca, cuentas
 - [`prompts/`](./prompts) — prompts utilizados con Claude Code por fase
 
-## Zona piloto
-Alcaldía Benito Juárez, Ciudad de México.
+## Cobertura
+Todo México. Zona piloto: Alcaldía Benito Juárez, Ciudad de México.
 
 ## Licencia
 Por definir.

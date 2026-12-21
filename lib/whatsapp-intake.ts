@@ -3,9 +3,9 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { downloadMedia, phoneVariants, sendText, type WaMessage } from "@/lib/whatsapp";
 import { extractCommunityReport, type Extraction } from "@/lib/community-extract";
-import { geocodeInBenitoJuarez } from "@/lib/geo/geocode";
+import { geocodeInMexico } from "@/lib/geo/geocode";
 import { coloniaCenter } from "@/lib/geo/colonias-bj";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico } from "@/lib/geo/coverage";
 import { SITE_URL } from "@/lib/site";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -107,10 +107,10 @@ export async function processWhatsAppMessage(msg: WaMessage): Promise<void> {
       await savePhoto(admin, reportId, msg.image.id);
     }
 
-    // 5. Ubicación compartida → pin exacto (si cae en BJ).
+    // 5. Ubicación compartida → pin exacto (si cae en México).
     if (msg.type === "location" && msg.location) {
       const { latitude: lat, longitude: lng } = msg.location;
-      if (isInBenitoJuarez(lat, lng)) {
+      if (isInMexico(lat, lng)) {
         await admin.from("community_reports").update({ lat, lng }).eq("id", reportId);
       }
     }
@@ -258,21 +258,24 @@ async function locate(
 
   if (extraction.has_street_reference && extraction.location_text) {
     const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
-    const coords = await geocodeInBenitoJuarez(query);
+    const coords = await geocodeInMexico(query);
     if (coords) return { coords, note: null };
   }
 
-  if (colonia && isInBenitoJuarez(colonia.lat, colonia.lng)) {
+  // La tabla de colonias es de la zona piloto (de ahí llega casi todo). Un
+  // homónimo de otra ciudad ("Del Valle" en Monterrey) caería aquí: el
+  // moderador ve la nota y mueve el pin.
+  if (colonia) {
     return {
       coords: { lat: colonia.lat, lng: colonia.lng },
       note: `Pin en el centro de la colonia ${colonia.name}: el reporte no da calles. Muévelo si sabes más.`,
     };
   }
 
-  // Colonia que no está en la tabla (nombre raro o fuera de BJ): último
-  // intento con el geocodificador.
+  // Colonia que no está en la tabla (nombre raro o de otra parte de
+  // México): último intento con el geocodificador.
   const query = [extraction.location_text, extraction.colonia].filter(Boolean).join(", ");
-  return { coords: query ? await geocodeInBenitoJuarez(query) : null, note: null };
+  return { coords: query ? await geocodeInMexico(query) : null, note: null };
 }
 
 async function fetchAsBase64(url: string) {

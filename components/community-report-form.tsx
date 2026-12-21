@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/select";
 import { LocationPicker } from "@/components/location-picker";
 import { SPECIES_OPTIONS } from "@/lib/labels";
+import { PILOT_ZONES } from "@/lib/geo/coverage";
+
+const PILOT_ZONE_NAMES = PILOT_ZONES.map((z) => z.name).join(", ");
 import type { CommunityReportActionState } from "@/app/moderacion/actions";
 import type { Database } from "@/types/database";
 
@@ -193,7 +196,8 @@ export function CommunityReportForm({
       {isDraft && (
         <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
           <input type="checkbox" name="notify" defaultChecked className="size-5 accent-primary" />
-          Avisar por notificación a los vecinos de Benito Juárez al publicar
+          Avisar por notificación a los vecinos al publicar (solo sale si el
+          pin está en {PILOT_ZONE_NAMES})
         </label>
       )}
 

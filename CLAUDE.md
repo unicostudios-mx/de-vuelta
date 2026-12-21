@@ -5,8 +5,8 @@
 
 ## Qué es
 
-PWA hiperlocal para reunir mascotas perdidas con sus dueños en la Alcaldía
-Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
+PWA vecinal para reunir mascotas perdidas con sus dueños en todo México,
+con piloto en la Alcaldía Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
 Repo: `unicostudios-mx/de-vuelta` (renombrado; antes `vecino-peludo`), rama
 de trabajo: `main` (push directo, NO crear ramas `claude/` sin permiso
 explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
@@ -76,6 +76,8 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
   `/perdidos/comunidad/[id]`. Moderadores = filas en `moderators`
   (`whatsapp_phone` es la lista de remitentes autorizados; alta a mano).
   Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
+- **Cobertura nacional (2026-12-21)**: la app acepta ubicaciones de todo
+  México; BJ queda como zona piloto. Detalle en `CONTEXT.md` §21.
 - **Siguiente**: Fase 8 (sostenibilidad). SMTP propio ya listo (2026-11-28).
 
 ## Comandos
@@ -84,16 +86,18 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
 npm run dev              # dev server (Turbopack)
 npm run build            # build producción (webpack — Serwist lo requiere; NO usar --turbopack)
 npm run lint             # ESLint
-npm run validate-polygon # prueba el polígono BJ (3 casos)
+npm run validate-polygon # prueba los polígonos (BJ y México)
 supabase db push         # aplica migraciones pendientes (CLI ya linkeado al proyecto)
 supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ```
 
 ## Arquitectura (lo no obvio)
 
-- `lib/geo/bj-polygon.json` es **generado** por `scripts/prepare-geo.mjs` en
-  `postinstall` desde `data/benito-juarez.geojson` (canónico, no tocar). Si un
-  import falla ahí: `npm install`.
+- `lib/geo/bj-polygon.json` y `lib/geo/mexico-polygon.json` son
+  **generados** por `scripts/prepare-geo.mjs` en `postinstall` desde
+  `data/benito-juarez.geojson` y `data/mexico.geojson` (canónicos, no
+  tocar). Si un import falla ahí: `npm install`. Toda pregunta geográfica
+  pasa por `lib/geo/coverage.ts` (México, zonas piloto, radios).
 - `lib/env.ts` es la única puerta a variables de entorno (`publicEnv` /
   `serverEnv`). No usar `process.env.X!` directo en código nuevo.
 - Clientes Supabase: `lib/supabase/client.ts` (browser), `server.ts` (SSR +
@@ -160,7 +164,9 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ## Reglas del proyecto
 
 1. **Invariante geográfico**: toda coordenada se valida con
-   `isInBenitoJuarez()` (`lib/geo/validate-bj.ts`) antes de escribir en DB.
+   `isInMexico()` (`lib/geo/coverage.ts`) antes de escribir en DB. La app
+   cubre todo México; Benito Juárez es la zona piloto (`PILOT_ZONES`), no
+   un límite. No escribir textos de UI que la acoten a BJ.
 2. **Migraciones inmutables**: nunca editar una migración ya aplicada; crear
    la siguiente numerada. Mostrar el SQL al usuario antes de aplicarlo.
 3. **Privacidad**: ubicaciones exactas nunca se exponen públicamente.

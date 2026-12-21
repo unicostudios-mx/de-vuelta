@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { LocationPicker } from "@/components/location-picker";
 import { formatRelative } from "@/lib/labels";
+import { placeSuffix } from "@/lib/geo/coverage";
 import { ShareReport } from "@/components/share-report";
 import { SITE_URL } from "@/lib/site";
 
@@ -36,10 +37,11 @@ export async function generateMetadata({
   const supabase = await createClient();
   const { data: report } = await supabase
     .from("active_reports_public")
-    .select("pet_name, species, breed, color")
+    .select("pet_name, species, breed, color, approx_lat, approx_lng")
     .eq("id", id)
     .maybeSingle();
   if (!report) return { title: "Reporte no disponible — De Vuelta" };
+  const place = placeSuffix(report.approx_lat, report.approx_lng);
 
   const title = `Se busca a ${report.pet_name} — De Vuelta`;
   const description = [
@@ -48,7 +50,7 @@ export async function generateMetadata({
     report.color,
   ]
     .filter(Boolean)
-    .concat("Perdida en Benito Juárez. Si la viste, avisa al dueño desde aquí.")
+    .concat(`${place ? `Perdida${place}. ` : ""}Si la viste, avisa al dueño desde aquí.`)
     .join(" · ");
   return {
     title,

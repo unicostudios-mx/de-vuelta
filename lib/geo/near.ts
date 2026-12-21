@@ -1,4 +1,4 @@
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico } from "@/lib/geo/coverage";
 
 // Filtro "cerca de ti": el punto lo elige el usuario y viaja solo en la
 // URL (?lat=&lng=&km=) — no se guarda en ningún lado.
@@ -19,8 +19,8 @@ export function parseNear(params: NearParams): NearFilter {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
     return { active: false, outside: false };
   }
-  // El piloto vive dentro de BJ: un punto de fuera no filtra nada útil.
-  if (!isInBenitoJuarez(lat, lng)) return { active: false, outside: true };
+  // Nada se publica fuera de México: un punto de fuera no filtra nada útil.
+  if (!isInMexico(lat, lng)) return { active: false, outside: true };
 
   const km = Number(params.km);
   const validKm = (RADIUS_OPTIONS_KM as readonly number[]).includes(km)

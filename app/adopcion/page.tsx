@@ -31,8 +31,8 @@ export default async function AdopcionPage({
         En adopción cerca de ti
       </h1>
       <p className="mb-6 text-sm text-muted-foreground">
-        Solo publican refugios y rescatistas verificados de Benito Juárez. No
-        es un mercado: aquí nadie vende animales.
+        Solo publican refugios y rescatistas verificados por De Vuelta. No es
+        un mercado: aquí nadie vende animales.
       </p>
 
       <NearFilter filter={filter} />
