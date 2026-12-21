@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -90,6 +91,8 @@ export function CommunityReportForm({
           <Input id="breed" name="breed" defaultValue={report.breed ?? ""} maxLength={80} />
         </div>
       </div>
+
+      <SexSizeFields sex={report.sex} size={report.size} />
 
       <div className="space-y-2">
         <Label htmlFor="color">Color y marcas</Label>

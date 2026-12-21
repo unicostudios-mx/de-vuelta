@@ -236,6 +236,8 @@ export async function fillDraftWithAI(
       contact_name: extraction.contact_name,
       contact_phone: extraction.contact_phone,
       reward_amount: extraction.reward_amount,
+      sex: extraction.sex,
+      size: extraction.size === "unknown" ? null : extraction.size,
       ai_notes: notes.length ? notes.join(" ") : null,
       ...(coords ?? {}),
     })

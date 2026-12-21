@@ -260,6 +260,8 @@ export type Database = {
           species: string
           status: string
           updated_at: string
+          sex: string
+          size: string | null
         }
         Insert: {
           ai_notes?: string | null
@@ -288,6 +290,8 @@ export type Database = {
           species?: string
           status?: string
           updated_at?: string
+          sex?: string
+          size?: string | null
         }
         Update: {
           ai_notes?: string | null
@@ -316,6 +320,8 @@ export type Database = {
           species?: string
           status?: string
           updated_at?: string
+          sex?: string
+          size?: string | null
         }
         Relationships: []
       }
@@ -577,6 +583,8 @@ export type Database = {
           photo_urls: string[]
           species: string
           updated_at: string
+          sex: string
+          size: string | null
         }
         Insert: {
           breed?: string | null
@@ -589,6 +597,8 @@ export type Database = {
           photo_urls?: string[]
           species: string
           updated_at?: string
+          sex?: string
+          size?: string | null
         }
         Update: {
           breed?: string | null
@@ -601,6 +611,8 @@ export type Database = {
           photo_urls?: string[]
           species?: string
           updated_at?: string
+          sex?: string
+          size?: string | null
         }
         Relationships: [
           {
@@ -839,6 +851,8 @@ export type Database = {
           photo_urls: string[] | null
           reward_amount: number | null
           species: string | null
+          sex: string | null
+          size: string | null
         }
         Relationships: []
       }
@@ -859,6 +873,8 @@ export type Database = {
           reward_amount: number | null
           seen_at: string | null
           species: string | null
+          sex: string | null
+          size: string | null
         }
         Relationships: []
       }

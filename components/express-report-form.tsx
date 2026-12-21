@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhotoInput } from "@/components/photo-input";
 import { Label } from "@/components/ui/label";
+import { SexSizeFields } from "@/components/sex-size-fields";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -93,6 +94,8 @@ export function ExpressReportForm() {
             <Input id="breed" name="breed" maxLength={80} placeholder="Mestiza" />
           </div>
         </div>
+
+        <SexSizeFields />
       </fieldset>
 
       <fieldset className="space-y-5">

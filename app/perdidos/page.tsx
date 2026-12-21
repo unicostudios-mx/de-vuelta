@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ReportsMap, type ReportPin } from "@/components/reports-map";
 import { LostCard, type LostCardProps } from "@/components/lost-card";
-import { formatRelative, SPECIES_LABELS } from "@/lib/labels";
+import { formatRelative, SPECIES_LABELS, sexLabel, sizeLabel } from "@/lib/labels";
 import { formatPlace, placeForPoint } from "@/lib/geo/reverse-geocode";
 
 function describe(...parts: (string | null | undefined)[]): string {
@@ -74,6 +74,8 @@ export default async function PerdidosPage() {
       photo: r.photo_urls?.[0],
       description: describe(
         SPECIES_LABELS[r.species ?? ""] ?? r.species,
+        sexLabel(r.sex),
+        sizeLabel(r.size),
         r.breed,
         r.color
       ),
@@ -92,6 +94,8 @@ export default async function PerdidosPage() {
       // Sin nombre, la especie ya es el título: no repetirla abajo.
       description: describe(
         r.pet_name ? SPECIES_LABELS[r.species ?? ""] ?? r.species : null,
+        sexLabel(r.sex),
+        sizeLabel(r.size),
         r.breed,
         r.color
       ),
