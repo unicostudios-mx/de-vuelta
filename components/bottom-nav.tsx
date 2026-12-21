@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, House, Search, Stethoscope, User } from "lucide-react";
+import { Heart, House, Siren, Stethoscope, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Rutas que viven "dentro" de la cuenta: la pestaña Cuenta se marca activa
@@ -19,9 +19,14 @@ const ACCOUNT_PREFIXES = [
   "/signup",
 ];
 
+const REPORT_HREF = "/reportes/nuevo";
+
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  // La portada es el mapa de perdidos: Inicio cubre también /perdidos.
+  if (href === "/") return pathname === "/" || pathname.startsWith("/perdidos");
+  if (href === REPORT_HREF) return pathname === REPORT_HREF;
   if (href === "/cuenta") {
+    if (pathname === REPORT_HREF) return false;
     return ACCOUNT_PREFIXES.some(
       // "/aliado" no debe atrapar "/aliados" (el directorio público).
       (p) => pathname === p || pathname.startsWith(`${p}/`)
@@ -40,7 +45,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
 
   const items = [
     { href: "/", label: "Inicio", Icon: House },
-    { href: "/perdidos", label: "Perdidos", Icon: Search },
+    { href: REPORT_HREF, label: "Reportar", Icon: Siren },
     { href: "/adopcion", label: "Adopción", Icon: Heart },
     { href: "/aliados", label: "Aliados", Icon: Stethoscope },
     {
