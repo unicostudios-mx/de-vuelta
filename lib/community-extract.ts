@@ -89,7 +89,7 @@ export async function extractCommunityReport(
     content.push({
       type: "text",
       text:
-        `Mensaje(s) reenviado(s) desde un grupo vecinal de WhatsApp de la Alcaldía Benito Juárez, CDMX. ` +
+        `Publicación de un grupo vecinal (WhatsApp o Facebook) de la Alcaldía Benito Juárez, CDMX, reenviada o capturada por un moderador. Muchas son carteles donde los datos vienen dentro de la imagen. ` +
         `Se recibieron el ${nowFmt.format(input.receivedAt)} (hora de CDMX); ` +
         `úsalo para resolver fechas relativas como "ayer" o "hoy en la mañana".\n\n` +
         (input.texts.length

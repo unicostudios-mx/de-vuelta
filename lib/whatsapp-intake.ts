@@ -151,21 +151,52 @@ async function savePhoto(admin: Admin, reportId: string, mediaId: string) {
 }
 
 async function extractAndReply(admin: Admin, reportId: string, sender: string) {
+  const reviewUrl = `${SITE_URL}/moderacion/${reportId}`;
+  const result = await fillDraftWithAI(admin, reportId);
+
+  if (result === "empty") return;
+  if (result === "located-only") {
+    await sendText(sender, `Ubicación guardada en el borrador: ${reviewUrl}`);
+    return;
+  }
+  if (result === "skipped") return;
+  if (result === "failed") {
+    await sendText(
+      sender,
+      `Recibí el reporte pero no pude leerlo automáticamente. Complétalo a mano antes de publicar: ${reviewUrl}`
+    );
+    return;
+  }
+
+  const resumen = result.is_pet_report
+    ? `${SPECIES_ES[result.species] ?? "Animal"} ${KIND_ES[result.kind]}` +
+      (result.colonia ? ` en ${result.colonia}` : "")
+    : "Esto no parece un reporte de mascota";
+  await sendText(
+    sender,
+    `Borrador listo: ${resumen}. Revísalo y publícalo aquí: ${reviewUrl}`
+  );
+}
+
+/**
+ * Llena un borrador con lo que la IA lee de su texto y sus fotos, y le
+ * pone un primer pin. Lo usan el webhook de WhatsApp y el alta manual en
+ * /moderacion/nuevo. Nunca lanza.
+ */
+export async function fillDraftWithAI(
+  admin: Admin,
+  reportId: string
+): Promise<Extraction | "empty" | "located-only" | "skipped" | "failed"> {
   const { data: draft } = await admin
     .from("community_reports")
     .select("status, original_text, photo_urls, lat, lng, created_at")
     .eq("id", reportId)
     .single();
   // Si un moderador ya lo tocó en la app mientras tanto, no lo pisamos.
-  if (!draft || draft.status !== "draft") return;
-
-  const reviewUrl = `${SITE_URL}/moderacion/${reportId}`;
+  if (!draft || draft.status !== "draft") return "skipped";
 
   if (!draft.original_text && draft.photo_urls.length === 0) {
-    if (draft.lat != null) {
-      await sendText(sender, `Ubicación guardada en el borrador: ${reviewUrl}`);
-    }
-    return;
+    return draft.lat != null ? "located-only" : "empty";
   }
 
   const photos = await Promise.all(draft.photo_urls.slice(0, 4).map(fetchAsBase64));
@@ -174,14 +205,7 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
     photos: photos.filter((p): p is NonNullable<typeof p> => p !== null),
     receivedAt: new Date(draft.created_at),
   });
-
-  if (!extraction) {
-    await sendText(
-      sender,
-      `Recibí el reporte pero no pude leerlo automáticamente. Complétalo a mano antes de publicar: ${reviewUrl}`
-    );
-    return;
-  }
+  if (!extraction) return "failed";
 
   const located = draft.lat == null ? await locate(extraction) : null;
   const coords = located?.coords ?? null;
@@ -218,14 +242,7 @@ async function extractAndReply(admin: Admin, reportId: string, sender: string) {
     .eq("id", reportId)
     .eq("status", "draft");
 
-  const resumen = extraction.is_pet_report
-    ? `${SPECIES_ES[extraction.species] ?? "Animal"} ${KIND_ES[extraction.kind]}` +
-      (extraction.colonia ? ` en ${extraction.colonia}` : "")
-    : "Esto no parece un reporte de mascota";
-  await sendText(
-    sender,
-    `Borrador listo: ${resumen}. Revísalo y publícalo aquí: ${reviewUrl}`
-  );
+  return extraction;
 }
 
 /**
