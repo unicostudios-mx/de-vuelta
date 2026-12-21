@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico, OUTSIDE_COVERAGE_ERROR } from "@/lib/geo/coverage";
 import { notifySightingToOwner } from "@/lib/notifications";
 import { scorePetMatch } from "@/lib/matching";
 import { puedeMandarAviso, puedeAnalizarFoto } from "@/lib/rate-limit";
@@ -42,8 +42,8 @@ export async function createSighting(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   // Invariante geográfico: la validación del cliente es UX; esta protege la DB.
-  if (!isInBenitoJuarez(parsed.data.lat, parsed.data.lng)) {
-    return { error: "La ubicación debe estar dentro de Benito Juárez." };
+  if (!isInMexico(parsed.data.lat, parsed.data.lng)) {
+    return { error: OUTSIDE_COVERAGE_ERROR };
   }
 
   // Antes de subir nada: quien pasa el techo horario no nos llena el

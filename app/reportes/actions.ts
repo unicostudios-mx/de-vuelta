@@ -4,7 +4,7 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico, OUTSIDE_COVERAGE_ERROR, pilotZoneFor } from "@/lib/geo/coverage";
 import { notifyNewReport } from "@/lib/notifications";
 import { insertPet } from "@/lib/pets";
 
@@ -29,7 +29,7 @@ type ReportFields = Omit<z.infer<typeof createReportSchema>, "petId">;
 /**
  * Valida lo que describe la pérdida (dónde, cuándo, señas, recompensa).
  * Va antes de crear nada: el reporte exprés no debe dejar una mascota
- * huérfana porque el punto quedó fuera de la alcaldía.
+ * huérfana porque el punto quedó fuera de México.
  */
 function parseReportFields(
   formData: FormData
@@ -45,8 +45,8 @@ function parseReportFields(
 
   // Invariante geográfico del proyecto: la validación del cliente es solo
   // UX — esta es la que protege la base de datos.
-  if (!isInBenitoJuarez(parsed.data.lat, parsed.data.lng)) {
-    return { error: "La ubicación debe estar dentro de Benito Juárez." };
+  if (!isInMexico(parsed.data.lat, parsed.data.lng)) {
+    return { error: OUTSIDE_COVERAGE_ERROR };
   }
   return { data: parsed.data };
 }
@@ -78,12 +78,18 @@ async function publishReport(
   }
 
   // Amplificación: broadcast a los vecinos suscritos. Nunca bloquea el flujo.
-  await notifyNewReport({
-    reportId: created.id,
-    petName: created.pets?.name ?? "Una mascota",
-    species: created.pets?.species,
-    color: created.pets?.color,
-  });
+  // Hoy el push llega a todos los suscritos, así que solo sale para reportes
+  // dentro de una zona piloto; fuera, el reporte se publica y se difunde a mano.
+  const zone = pilotZoneFor(fields.lat, fields.lng);
+  if (zone) {
+    await notifyNewReport({
+      reportId: created.id,
+      petName: created.pets?.name ?? "Una mascota",
+      species: created.pets?.species,
+      color: created.pets?.color,
+      zoneName: zone.name,
+    });
+  }
 
   revalidatePath("/reportes");
   revalidatePath("/perdidos");

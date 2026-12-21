@@ -5,7 +5,7 @@ import { LOGO_PNG_DATA_URL } from "@/lib/logo-data";
 
 // Vista previa que aparece al pegar el link en WhatsApp, Facebook o X.
 // Solo usa la view pública: nombre, señas, foto y tiempo. Sin ubicación.
-export const alt = "Se busca: mascota perdida en Benito Juárez";
+export const alt = "Se busca: mascota perdida";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -136,7 +136,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               }}
             >
               <img src={LOGO_PNG_DATA_URL} width={48} height={48} alt="" style={{ marginRight: 12 }} />
-              De Vuelta · Benito Juárez
+              De Vuelta · de-vuelta.mx
             </div>
           </div>
         </div>

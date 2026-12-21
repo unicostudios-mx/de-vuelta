@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
-import { isInBenitoJuarez } from "@/lib/geo/validate-bj";
+import { isInMexico } from "@/lib/geo/coverage";
 import { RADIUS_OPTIONS_KM, type NearFilter as Filter } from "@/lib/geo/near";
 
 // mapbox-gl pesa ~500 kB: solo se descarga si el usuario abre el mapa.
@@ -63,10 +63,8 @@ export function NearFilter({
       (pos) => {
         setLocating(false);
         const { latitude, longitude } = pos.coords;
-        if (!isInBenitoJuarez(latitude, longitude)) {
-          setGeoError(
-            "Estás fuera de Benito Juárez. Elige en el mapa un punto dentro de la alcaldía."
-          );
+        if (!isInMexico(latitude, longitude)) {
+          setGeoError("Estás fuera de México. Elige en el mapa un punto en México.");
           setShowMap(true);
           return;
         }
@@ -128,7 +126,7 @@ export function NearFilter({
       )}
       {!filter.active && filter.outside && (
         <p className="mt-3 text-sm text-destructive">
-          Ese punto está fuera de Benito Juárez; se muestran todos los resultados.
+          Ese punto está fuera de México; se muestran todos los resultados.
         </p>
       )}
       {geoError && <p className="mt-3 text-sm text-destructive">{geoError}</p>}

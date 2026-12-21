@@ -3,6 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentPartner } from "@/lib/partner";
+import { distanceMeters, RESCUE_PARTNER_RADIUS_M } from "@/lib/geo/coverage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmActionButton } from "@/components/confirm-action-button";
@@ -51,8 +52,7 @@ export default async function AliadoPage({
         <p className="text-muted-foreground">
           Esta sección es para veterinarias, refugios y rescatistas
           verificados. Tu cuenta no está vinculada a ninguno. Si representas
-          a uno en Benito Juárez y quieres sumarte, escríbenos y te damos de
-          alta.
+          a uno y quieres sumarte, escríbenos y te damos de alta.
         </p>
         <Button asChild variant="outline" className="mt-6">
           <Link href="/aliados">Ver aliados actuales</Link>
@@ -69,7 +69,7 @@ export default async function AliadoPage({
       .order("created_at", { ascending: false }),
     supabase
       .from("rescue_cases")
-      .select("id, condition, species, description, photo_urls, status, taken_by_partner_id, created_at")
+      .select("id, condition, species, description, photo_urls, status, taken_by_partner_id, created_at, lat, lng")
       .in("status", ["open", "in_progress"])
       .order("created_at", { ascending: false }),
     supabase
@@ -85,9 +85,14 @@ export default async function AliadoPage({
   const closedRequests = (requests ?? []).filter(
     (r) => r.status === "adopted" || r.status === "declined"
   );
-  // Los que tomó OTRO aliado no estorban aquí: ya tienen responsable.
+  // Los que tomó OTRO aliado no estorban aquí: ya tienen responsable. Los
+  // abiertos, solo los que quedan a su alcance (el mismo radio del push).
   const visibleRescues = (rescues ?? []).filter(
-    (c) => c.status === "open" || c.taken_by_partner_id === partner.id
+    (c) =>
+      c.taken_by_partner_id === partner.id ||
+      (c.status === "open" &&
+        distanceMeters(partner, { lat: Number(c.lat), lng: Number(c.lng) }) <=
+          RESCUE_PARTNER_RADIUS_M)
   );
 
   return (
@@ -189,7 +194,7 @@ export default async function AliadoPage({
         </h2>
         {visibleRescues.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No hay casos abiertos en Benito Juárez ahora mismo.
+            No hay casos abiertos cerca de ti ahora mismo.
           </p>
         ) : (
           <div className="space-y-4">

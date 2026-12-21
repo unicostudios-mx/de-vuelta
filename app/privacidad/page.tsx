@@ -23,7 +23,7 @@ export default function PrivacidadPage() {
           <h2>Quién es responsable</h2>
           <p>
             De Vuelta es un servicio comunitario para reunir mascotas perdidas con sus familias
-            en la Alcaldía Benito Juárez, Ciudad de México. El responsable del tratamiento de
+            en México, con un piloto en la Alcaldía Benito Juárez, Ciudad de México. El responsable del tratamiento de
             tus datos personales es {PRIVACY_OWNER}. Para cualquier tema de privacidad
             escríbenos a{" "}
             <a href={`mailto:${PRIVACY_EMAIL}`} className="text-primary underline">

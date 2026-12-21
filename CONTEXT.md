@@ -38,7 +38,7 @@ App hiperlocal para reunir mascotas perdidas con sus dueños y coordinar rescate
 - ~26 km²
 - Colonias con comunidad activa: Del Valle, Narvarte, Nápoles, Portales, Mixcoac, Acacias, Letrán Valle
 - Densidad alta de mascotas
-- **Restricción técnica invariante:** la app valida que toda coordenada (mascota, reporte, avistamiento) caiga dentro del polígono oficial de Benito Juárez. Fuera de la alcaldía se rechaza.
+- **Cobertura (desde 2026-12-21): todo México.** BJ es la zona piloto (donde hay aliados, moderadores y push masivo), no un límite. La app valida que toda coordenada caiga en México (`isInMexico()`, `lib/geo/coverage.ts`); fuera del país se rechaza. Ver decisión 2026-12-21.
 
 ---
 
@@ -179,7 +179,7 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 2. **No saltarse fases.** Si un prompt pide algo de Fase 5 estando en Fase 2, pedir confirmación.
 3. **Validar criterios de "Listo cuando"** antes de marcar fase completa.
 4. **Actualizar este CONTEXT.md** al cierre de cada fase con: cambios al esquema, decisiones técnicas tomadas, archivos clave creados.
-5. **Restricción geográfica de BJ es invariante** — toda coordenada debe validarse contra el polígono.
+5. **Restricción geográfica invariante: México** — toda coordenada se valida con `isInMexico()` (`lib/geo/coverage.ts`) antes de escribir. BJ es zona piloto, no límite: no escribir textos que digan "solo Benito Juárez".
 6. **Privacidad por default** — ubicaciones exactas no se exponen públicamente, solo aproximadas en el mapa público.
 7. **Idioma:** UI en español mexicano. Código y commits en inglés.
 8. **Conventional commits** — usar prefijos: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
@@ -388,3 +388,33 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 - `lib/whatsapp.ts` (Graph API), `lib/whatsapp-intake.ts` (allowlist, agrupado, fotos, espera de 8 s para analizar una vez por lote), `lib/community-extract.ts` (Claude), `lib/geo/geocode.ts` (Mapbox, acotado a BJ), `lib/moderator.ts`
 - `app/moderacion/` (bandeja + revisión + `actions.ts`), `components/community-report-form.tsx`, `app/perdidos/comunidad/[id]/`
 - `docs/whatsapp-setup.md` — puesta en marcha en Meta paso a paso
+
+## 21. Cobertura nacional (2026-12-21)
+
+Decisión de Nico: la app no se limita a Benito Juárez en lenguaje ni en
+arquitectura. El piloto sigue enfocado en BJ, pero la app está planeada
+para todo México.
+
+- `lib/geo/coverage.ts` es la única puerta geográfica: `isInMexico()`
+  (invariante), `PILOT_ZONES` / `PRIMARY_ZONE` / `pilotZoneFor()` (zonas
+  con operación activa), `placeSuffix()` para textos, `distanceMeters()` y
+  `RESCUE_PARTNER_RADIUS_M` (15 km). Nada fuera de `lib/geo/` importa
+  `validate-bj.ts`.
+- `data/mexico.geojson`: Natural Earth 10m (admin_0, MEX) con margen de
+  ~1 km y simplificado (83 KB); `prepare-geo.mjs` lo copia a
+  `lib/geo/mexico-polygon.json` en `postinstall`.
+- Push masivo (`notifyNewReport`, `notifyCommunityReport`) solo sale si el
+  reporte cae en una zona piloto: OneSignal no sabe dónde vive cada
+  suscriptor. Fuera de zona el reporte se publica y se difunde a mano.
+  Siguiente paso cuando haya usuarios fuera de BJ: etiquetar suscriptores
+  por zona (tag de OneSignal) o push por radio.
+- Rescates: push y panel del aliado solo para casos a 15 km o menos del
+  aliado (`partners_nearby`).
+- Mapas: sin polígono de BJ; arrancan en la zona principal o se ajustan a
+  los pines si todos están fuera. `LocationPicker` acepta todo México.
+- WhatsApp: geocodificación en todo el país con preferencia por la zona
+  principal; la tabla de colonias sigue siendo de BJ (el moderador corrige
+  homónimos).
+- Para sumar una zona piloto: su polígono en `data/`, entrada en
+  `prepare-geo.mjs` y en `PILOT_ZONES`.
+

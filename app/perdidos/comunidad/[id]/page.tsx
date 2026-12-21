@@ -36,7 +36,7 @@ export async function generateMetadata({
     .maybeSingle();
   if (!r) return { title: "Reporte no disponible — De Vuelta" };
   const title = `${titleFor(r)} — De Vuelta`;
-  const description = `${r.colonia ?? "Benito Juárez"}. Reporte compartido por vecinos.`;
+  const description = `${r.colonia ? `${r.colonia}. ` : ""}Reporte compartido por vecinos.`;
   return { title, description, openGraph: { title, description, locale: "es_MX" } };
 }
 

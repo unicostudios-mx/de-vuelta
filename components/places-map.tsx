@@ -4,9 +4,7 @@ import { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { publicEnv } from "@/lib/env";
-import { getBenitoJuarezPolygon } from "@/lib/geo/validate-bj";
-
-const BJ_CENTER: [number, number] = [-99.163, 19.372];
+import { initialMapView, mapViewOptions } from "@/lib/geo/map-view";
 
 export type PlacePin = {
   id: string;
@@ -19,7 +17,7 @@ export type PlacePin = {
 };
 
 /**
- * Mapa de solo lectura con el polígono BJ y pins teal con popup. Lo usan
+ * Mapa de solo lectura con pins teal con popup. Lo usan
  * el directorio de aliados y el panel de rescates. (ReportsMap es el de
  * /perdidos: pins rojos y enlace fijo al reporte.)
  * `origin` es el punto "cerca de ti" que eligió el usuario, si lo hay.
@@ -42,30 +40,10 @@ export function PlacesMap({
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: "mapbox://styles/mapbox/streets-v12",
-      center: origin ? [origin.lng, origin.lat] : BJ_CENTER,
-      zoom: 12.5,
+      ...mapViewOptions(initialMapView(pins, origin)),
     });
 
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-    map.on("load", () => {
-      map.addSource("bj-boundary", {
-        type: "geojson",
-        data: getBenitoJuarezPolygon(),
-      });
-      map.addLayer({
-        id: "bj-fill",
-        type: "fill",
-        source: "bj-boundary",
-        paint: { "fill-color": "#0F766E", "fill-opacity": 0.06 },
-      });
-      map.addLayer({
-        id: "bj-line",
-        type: "line",
-        source: "bj-boundary",
-        paint: { "line-color": "#0F766E", "line-width": 2 },
-      });
-    });
 
     const markers = pins.map((pin) => {
       const popup = new mapboxgl.Popup({ offset: 24 }).setHTML(
