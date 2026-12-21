@@ -26,7 +26,6 @@ type ReverseBody = {
         neighborhood?: Ctx;
         locality?: Ctx;
         place?: Ctx;
-        district?: Ctx;
       };
     };
   }[];
@@ -80,22 +79,39 @@ async function lookup(lat: number, lng: number): Promise<Place> {
     const props = body.features?.[0]?.properties;
     if (!props) return EMPTY;
     const ctx = props.context ?? {};
-    // El resultado mismo puede ser la colonia o la alcaldía; su contexto
-    // trae los niveles de arriba.
-    const self = (t: string) =>
-      props.feature_type === t ? props.name : undefined;
+    // El resultado mismo puede ser la colonia; su contexto trae los
+    // niveles de arriba.
     const colonia =
-      self("neighborhood") ?? ctx.neighborhood?.name ??
-      self("locality") ?? ctx.locality?.name ?? null;
-    const municipio = self("place") ?? ctx.place?.name ?? null;
-    return {
-      colonia: colonia && colonia !== municipio ? colonia : null,
-      municipio,
-    };
+      (props.feature_type === "neighborhood" ? props.name : undefined) ??
+      ctx.neighborhood?.name ??
+      null;
+    // En la CDMX Mapbox pone la ciudad en `place` y la alcaldía en
+    // `locality` (sin acentos: "Benito Juarez"). En el resto del país,
+    // `place` es el municipio. Verificado 2026-12-21.
+    const inCdmx = ctx.place?.name === "Ciudad de México";
+    const municipio = inCdmx
+      ? fixAlcaldia(ctx.locality?.name) ?? "CDMX"
+      : ctx.place?.name ?? null;
+    return { colonia, municipio };
   } catch (err) {
     console.error("[reverse-geocode] falló", err);
     return EMPTY;
   }
+}
+
+const ALCALDIAS = [
+  "Álvaro Obregón", "Azcapotzalco", "Benito Juárez", "Coyoacán",
+  "Cuajimalpa de Morelos", "Cuauhtémoc", "Gustavo A. Madero", "Iztacalco",
+  "Iztapalapa", "La Magdalena Contreras", "Miguel Hidalgo", "Milpa Alta",
+  "Tláhuac", "Tlalpan", "Venustiano Carranza", "Xochimilco",
+];
+const strip = (x: string) =>
+  x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const ALCALDIA_BY_KEY = new Map(ALCALDIAS.map((a) => [strip(a), a]));
+
+function fixAlcaldia(name: string | undefined): string | null {
+  if (!name) return null;
+  return ALCALDIA_BY_KEY.get(strip(name)) ?? name;
 }
 
 /**
