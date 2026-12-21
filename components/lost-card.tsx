@@ -1,18 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarClock, HandCoins, MapPin } from "lucide-react";
+import { CalendarClock, Clock, HandCoins, MapPin } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { formatRelative } from "@/lib/labels";
+import { formatElapsed } from "@/lib/labels";
 
-const dayFmt = new Intl.DateTimeFormat("es-MX", {
+// "sáb 20 dic, 18:30"
+const dateTimeFmt = new Intl.DateTimeFormat("es-MX", {
+  weekday: "short",
   day: "numeric",
   month: "short",
-  timeZone: "America/Mexico_City",
-});
-
-const fullFmt = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "medium",
-  timeStyle: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
   timeZone: "America/Mexico_City",
 });
 
@@ -31,6 +30,8 @@ export type LostCardProps = {
   description?: string | null;
   /** Cuándo se perdió o se encontró. */
   when?: string | null;
+  /** Cuándo se publicó: respaldo de la píldora si no hay `when`. */
+  publishedAt?: string | null;
   /** "Narvarte Poniente, Benito Juárez" */
   place?: string | null;
   reward?: number | null;
@@ -51,13 +52,21 @@ export function LostCard({
   photo,
   description,
   when,
+  publishedAt,
   place,
   reward,
   marks,
   source,
 }: LostCardProps) {
   const found = kind === "found";
-  const whenLabel = found ? "Encontrado" : "Se perdió";
+  const whenLabel = found ? "Encontrado el" : "Se perdió el";
+  // La píldora dice cuánto lleva fuera. Si el reporte no trae fecha (pasa
+  // con carteles de WhatsApp), al menos cuánto lleva publicado.
+  const elapsed = when
+    ? formatElapsed(when)
+    : publishedAt
+      ? `Publicado ${formatElapsed(publishedAt).toLowerCase()}`
+      : null;
 
   return (
     <Link href={href} className="group block h-full">
@@ -86,6 +95,12 @@ export function LostCard({
           >
             {found ? "Encontrado" : "Perdido"}
           </span>
+          {elapsed && (
+            <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-white shadow-sm">
+              <Clock className="size-3.5" aria-hidden />
+              {elapsed}
+            </span>
+          )}
           {reward != null && reward > 0 && (
             <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-bold text-foreground shadow-md">
               <HandCoins className="size-4 text-success" aria-hidden />
@@ -106,37 +121,36 @@ export function LostCard({
             )}
           </div>
 
-          {(when || place) && (
-            <ul className="space-y-1.5 text-sm font-medium text-foreground">
-              {when && (
-                <li className="flex items-start gap-2">
-                  <CalendarClock
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  <span>
-                    {whenLabel}{" "}
-                    <time dateTime={when} title={fullFmt.format(new Date(when))}>
-                      {formatRelative(when)}
-                    </time>
-                    <span className="font-normal text-muted-foreground">
-                      {" "}
-                      · {dayFmt.format(new Date(when))}
-                    </span>
-                  </span>
-                </li>
+          <ul className="space-y-1.5 text-sm font-medium text-foreground">
+            <li className="flex items-start gap-2">
+              <CalendarClock
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                aria-hidden
+              />
+              {when ? (
+                <span>
+                  {whenLabel}{" "}
+                  <time dateTime={when}>
+                    {dateTimeFmt.format(new Date(when))}
+                  </time>
+                </span>
+              ) : (
+                <span className="font-normal text-muted-foreground">
+                  El reporte no dice cuándo{" "}
+                  {found ? "lo encontraron" : "se perdió"}
+                </span>
               )}
-              {place && (
-                <li className="flex items-start gap-2">
-                  <MapPin
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  <span>{place}</span>
-                </li>
-              )}
-            </ul>
-          )}
+            </li>
+            {place && (
+              <li className="flex items-start gap-2">
+                <MapPin
+                  className="mt-0.5 size-4 shrink-0 text-primary"
+                  aria-hidden
+                />
+                <span>{place}</span>
+              </li>
+            )}
+          </ul>
 
           {marks && (
             <p className="line-clamp-2 text-sm text-muted-foreground">

@@ -95,3 +95,17 @@ export function formatRelative(iso: string, now: Date = new Date()): string {
   if (Math.abs(diffH) < 24) return relativeFmt.format(diffH, "hour");
   return relativeFmt.format(Math.round(diffH / 24), "day");
 }
+
+/**
+ * Tiempo transcurrido para la píldora de las tarjetas: minutos y horas
+ * hasta las 24 h ("Hace 10 h"), días después ("Hace 3 días"). Más
+ * preciso que formatRelative, que redondea "ayer" y "anteayer".
+ */
+export function formatElapsed(iso: string, now: Date = new Date()): string {
+  const min = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60000));
+  if (min < 60) return min < 1 ? "Hace un momento" : `Hace ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `Hace ${h} h`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? "Hace 1 día" : `Hace ${d} días`;
+}

@@ -1,37 +1,46 @@
 import Link from "next/link";
 import { HandHeart, Heart, Search, Siren, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LogoMark } from "@/components/logo";
+import { LostFeed } from "@/components/lost-feed";
 
+// La portada ES el mapa de perdidos: quien llega aquí con prisa es el
+// dueño que la acaba de perder o el vecino que la acaba de ver, y lo que
+// más ayuda es ver de inmediato quién falta en su colonia.
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col items-center px-4 py-10 text-center md:px-6 md:py-16">
-      <span className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <LogoMark className="size-12" tone="blanco" />
-      </span>
-      <h1 className="mb-8 max-w-md text-[2rem] leading-[1.08] font-bold text-foreground sm:text-4xl">
-        Cuando una mascota se pierde,{" "}
-        <span className="text-primary">toda la colonia la busca.</span>
-      </h1>
-
-      {/* Las dos emergencias primero: quien llega aquí con prisa es el
-          dueño que la acaba de perder o el vecino que la acaba de ver. */}
-      <div className="grid w-full max-w-md gap-3 sm:grid-cols-2">
-        <Button asChild size="lg" variant="destructive" className="h-14 text-base md:h-12">
-          <Link href="/reportes/nuevo">
-            <Siren aria-hidden="true" />
-            Perdí a mi mascota
-          </Link>
-        </Button>
-        <Button asChild size="lg" className="h-14 text-base md:h-12">
-          <Link href="/perdidos">
-            <Search aria-hidden="true" />
-            Vi una mascota perdida
-          </Link>
-        </Button>
+    <main className="mx-auto max-w-4xl px-4 py-6 md:px-6 md:py-10">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl leading-tight font-bold text-foreground sm:text-3xl">
+            Ayúdalas a volver{" "}
+            <span className="text-primary">a casa</span>
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ubicaciones aproximadas por privacidad. Si reconoces a alguna,
+            entra y avisa: las primeras horas son las que más cuentan.
+          </p>
+        </div>
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+          <Button asChild variant="destructive" className="h-12">
+            <Link href="/reportes/nuevo">
+              <Siren aria-hidden="true" />
+              Perdí a mi mascota
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12">
+            <Link href="#perdidos">
+              <Search aria-hidden="true" />
+              Vi una perdida
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-8 grid w-full max-w-md gap-2 text-left sm:max-w-none sm:grid-cols-3">
+      <section id="perdidos" className="scroll-mt-20">
+        <LostFeed />
+      </section>
+
+      <div className="mt-10 grid gap-2 sm:grid-cols-3">
         {[
           { href: "/adopcion", label: "En adopción cerca de ti", Icon: Heart },
           { href: "/rescates/nuevo", label: "Vi un animal que necesita ayuda", Icon: HandHeart },
@@ -48,16 +57,12 @@ export default function Home() {
         ))}
       </div>
 
-      <p className="mt-12 max-w-prose text-sm leading-relaxed text-muted-foreground">
-        Cada año, miles de mascotas se pierden en la ciudad. Sus dueños publican
-        en grupos de WhatsApp, pegan carteles, llaman a veterinarias — solos,
-        con el tiempo en contra. De Vuelta existe porque el barrio tiene el
-        poder de cambiar eso. Un avistamiento a tiempo, un vecino que sube una
-        foto, una veterinaria que avisa: la red ya está aquí. Solo faltaba
-        conectarla.
+      <p className="mx-auto mt-10 max-w-prose text-center text-sm leading-relaxed text-muted-foreground">
+        Cuando una mascota se pierde, toda la colonia la busca. Un avistamiento
+        a tiempo, un vecino que sube una foto, una veterinaria que avisa: la red
+        ya está aquí. De Vuelta solo la conecta.
       </p>
-
-      <p className="mt-6 text-xs text-muted-foreground">
+      <p className="mt-4 text-center text-xs text-muted-foreground">
         Para todo México · Empezamos en la Alcaldía Benito Juárez, CDMX
       </p>
     </main>
