@@ -8,8 +8,9 @@
 PWA vecinal para reunir mascotas perdidas con sus dueños en todo México,
 con piloto en la Alcaldía Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
 Repo: `unicostudios-mx/de-vuelta` (renombrado; antes `vecino-peludo`), rama
-de trabajo: `main` (push directo, NO crear ramas `claude/` sin permiso
-explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
+base: `main`. Los cambios entran por rama `claude/…` + PR (Vercel crea un
+preview por PR); Claude hace el merge de sus propios PRs cuando pasan
+build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
 
 ## Estado actual
 
@@ -17,8 +18,8 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
 - **Fase 1**: ✅ completa y desplegada en Vercel.
 - **Fase 2**: ✅ completa. Auth email+contraseña, CRUD de mascotas con fotos
   en Storage, RLS real en `users`/`pets` (migración 0003), verificada
-  end-to-end. OJO: "Confirm email" está apagado en Supabase durante
-  desarrollo — reactivar antes del piloto.
+  end-to-end. "Confirm email" ya está encendido (2026-11-28, con SMTP
+  propio: ver "Pendientes conocidos").
 - **Fase 3**: ✅ completa. Reportes de pérdida con mapa Mapbox
   (`LocationPicker` reutilizable), invariante BJ validado client- y
   server-side, RLS de `lost_reports` (migración 0004), verificada
@@ -78,6 +79,8 @@ explícito). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-v
   Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
 - **Cobertura nacional (2026-12-21)**: la app acepta ubicaciones de todo
   México; BJ queda como zona piloto. Detalle en `CONTEXT.md` §21.
+- **Sexo y tamaño de mascota (2026-12-21)**: columnas nuevas en `pets`
+  (migración 0011), visibles en los reportes de pérdida.
 - **Siguiente**: Fase 8 (sostenibilidad). SMTP propio ya listo (2026-11-28).
 
 ## Comandos
@@ -87,7 +90,7 @@ npm run dev              # dev server (Turbopack)
 npm run build            # build producción (webpack — Serwist lo requiere; NO usar --turbopack)
 npm run lint             # ESLint
 npm run validate-polygon # prueba los polígonos (BJ y México)
-supabase db push         # aplica migraciones pendientes (CLI ya linkeado al proyecto)
+supabase db push         # aplica migraciones pendientes (antes: supabase link --project-ref cfjlnamzhpusmnpkuelf)
 supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
 ```
 
@@ -160,6 +163,9 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   decodifica JPEG/PNG: otras fotos salen sin imagen, a propósito); cartel
   imprimible con QR en `/perdidos/[id]/cartel`. Todo usa la view pública y
   apunta a `SITE_URL` (`lib/site.ts`), nunca al dominio de una preview.
+- **Aviso de privacidad**: `/privacidad` (`app/privacidad/page.tsx`),
+  enlazado desde el registro y `/cuenta`. Meta lo exige para poner la app
+  de WhatsApp en modo Live: si cambia qué datos se recogen, actualizarlo.
 
 ## Reglas del proyecto
 
