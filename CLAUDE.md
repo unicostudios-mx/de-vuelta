@@ -138,8 +138,8 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   Marca: `components/logo.tsx` (`Logo`, `LogoMark`: el logo de Canva tal cual, en PNG; `public/icons/logo-*.png`; NO redibujarlo). Identidad completa en
   `docs/brand.md` → "Identidad visual: Jacaranda". Usar clases de token (`text-primary`), no hex
   arbitrarios (excepción: colores de Mapbox, que no leen CSS).
-- **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas,
-  fija abajo); en escritorio, en el header de `app/layout.tsx`. Lo personal
+- **Navegación**: en móvil vive en `components/bottom-nav.tsx` (5 pestañas
+  fijas abajo: Inicio, Reportar, Adopción, Aliados, Cuenta); en escritorio, en el header de `app/layout.tsx`. Lo personal
   (mascotas, reportes, rescates, solicitudes, panel de aliado, salir) va en
   `/cuenta`, no en el header. Una ruta nueva de cuenta se agrega ahí y en
   `ACCOUNT_PREFIXES` de `bottom-nav.tsx`. El `layout` deja padding inferior
@@ -157,6 +157,11 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   (`bodySizeLimit` en `next.config.ts`; Vercel corta en 4.5 MB): una foto
   de teléfono sin comprimir los rebasa y el usuario ve "Algo salió mal".
   Las llaves de Storage pasan por `storageSafeName()` (`lib/utils.ts`).
+- **Inicio = mapa de perdidos (2026-12-21)**: `/` y `/perdidos` renderizan
+  el mismo `components/lost-feed.tsx` (mapa + tarjetas `lost-card.tsx`);
+  la home agrega los botones de emergencia arriba. Por eso la pestaña
+  Inicio cubre `/perdidos` y la segunda pestaña es Reportar. Un cambio al
+  listado de perdidos se hace en `lost-feed.tsx`, no en cada página.
 - **Difusión de reportes**: `components/share-report.tsx` (Web Share o
   WhatsApp + copiar link) en `/perdidos/[id]` y `/reportes/[id]`; imagen
   OG por reporte en `app/perdidos/[id]/opengraph-image.tsx` (Satori solo
