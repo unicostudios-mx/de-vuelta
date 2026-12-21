@@ -9,7 +9,8 @@ PWA vecinal para reunir mascotas perdidas con sus dueños en todo México,
 con piloto en la Alcaldía Benito Juárez, CDMX. Next.js 15 + Supabase (PostGIS) + Mapbox + Serwist.
 Repo: `unicostudios-mx/de-vuelta` (renombrado; antes `vecino-peludo`), rama
 base: `main`. Los cambios entran por rama `claude/…` + PR (Vercel crea un
-preview por PR); Nico revisa y hace el merge. Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
+preview por PR); Claude hace el merge de sus propios PRs cuando pasan
+build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Producción: `de-vuelta.mx` (dominio propio desde 2026-11-28; `de-vuelta.vercel.app` redirige ahí salvo `/api`). Alta del dominio y servicios que dependen de él: `docs/domain-setup.md`.
 
 ## Estado actual
 
