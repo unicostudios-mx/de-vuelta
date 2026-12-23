@@ -2,9 +2,10 @@
 
 Cómo funciona: un moderador ve un reporte en un grupo (p. ej. "Mascotas
 S.O.S. BJ") y lo **reenvía** al número de WhatsApp de De Vuelta. La IA
-saca especie, señas, colonia, fecha y contacto, y crea un **borrador**.
-El número contesta con un link; el moderador revisa en `/moderacion`,
-ajusta el pin y publica. Lo publicado aparece en `/perdidos` con
+saca especie, señas, colonia, fecha y contacto, y **lo publica sola** si
+está completo (desde 2026-12-23). El número contesta con el link público y
+uno de `/moderacion` para corregirlo o quitarlo. Si falta algo, no publica
+y contesta qué falta. Lo publicado aparece en `/perdidos` con
 ubicación aproximada (~300 m); el teléfono de contacto solo lo ven
 vecinos con cuenta.
 
@@ -148,10 +149,10 @@ y categoría. Luego, arriba, cambia el interruptor de **Desarrollo** a
 
 1. Desde tu celular autorizado, reenvía al número del chip nuevo un
    reporte del grupo (foto + texto).
-2. En unos 15-30 s te contesta: "Borrador listo: Perro perdido en
-   Narvarte. Revísalo y publícalo aquí: …".
-3. Abre el link (con tu sesión de moderador), corrige lo que haga falta,
-   ajusta el pin y **Publicar**. Aparece en `/perdidos`.
+2. En unos 15-30 s te contesta: "Publicado: Perro perdido en
+   Narvarte. …" con el link público.
+3. Ya aparece en `/perdidos`. El segundo link (con tu sesión de
+   moderador) sirve para corregirlo o despublicarlo.
 4. Si no contesta: Vercel → Logs, filtra por `/api/whatsapp` y busca
    líneas `[whatsapp]`. "remitente no autorizado" = el celular del paso 1
    no coincide.
@@ -165,10 +166,17 @@ y categoría. Luego, arriba, cambia el interruptor de **Desarrollo** a
   solo borrador).
 - **Un reporte a la vez**: un texto nuevo largo abre otro borrador.
 - Puedes mandar también una **ubicación** (clip → Ubicación) para fijar
-  el pin exacto.
-- **Antes de publicar**, revisa la sección "Para verificar": ahí la IA
-  avisa si algo no le cuadró (fuera de BJ, sin teléfono, no parece
-  reporte).
+  el pin exacto, incluso hasta 10 minutos después de publicado.
+- **Se publica solo** si trae teléfono, un lugar ubicable en México y
+  color o señas. No se publica, y el número te dice por qué, si falta
+  alguno, si no es un reporte, si ya está publicado, si la fecha es
+  futura o de hace más de 90 días, o si la IA ve un problema grave
+  (mezcla dos reportes, el animal ya apareció, acusa a alguien).
+- **Si falta el teléfono**, contesta solo con el número en los siguientes
+  5 minutos y se publica. Si falta el lugar, manda la ubicación.
+- **Notificación a vecinos**: sale sola si el pin cae en la zona piloto y
+  fue hace menos de 3 días; con 3 reportes publicados en la última hora,
+  los siguientes salen sin aviso.
 - Cuando el animal vuelve a casa: `/moderacion` → el reporte → **Ya
   volvió a casa**.
 

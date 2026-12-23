@@ -73,8 +73,10 @@ build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Produc
   un reporte de un grupo vecinal al número de De Vuelta (WhatsApp Cloud
   API oficial) → `app/api/whatsapp` → borrador en `community_reports`
   (migración 0010) con extracción de Claude (`lib/community-extract.ts`)
-  → revisión y publicación en `/moderacion` → público en `/perdidos` y
-  `/perdidos/comunidad/[id]`. Moderadores = filas en `moderators`
+  → **se publica solo si está completo** (2026-12-23; si no, queda en
+  borrador y el bot contesta qué falta; reglas en `lib/whatsapp-intake.ts`)
+  → público en `/perdidos` y `/perdidos/comunidad/[id]`. `/moderacion` es
+  para corregir, quitar o completar. Moderadores = filas en `moderators`
   (`whatsapp_phone` es la lista de remitentes autorizados; alta a mano).
   Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
 - **Cobertura nacional (2026-12-21)**: la app acepta ubicaciones de todo

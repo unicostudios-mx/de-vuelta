@@ -5,9 +5,10 @@ import { isInMexico, PRIMARY_ZONE } from "@/lib/geo/coverage";
 
 /**
  * Convierte una referencia escrita ("Uxmal y Av. Universidad, Narvarte")
- * en coordenadas en México. Es solo un punto de partida para el moderador,
- * que lo corrige en el mapa: si el resultado cae fuera de México o algo
- * falla, devuelve null y el moderador lo marca a mano.
+ * en coordenadas en México. Los reportes de WhatsApp se publican con este
+ * pin sin que nadie lo revise: si el resultado cae fuera de México, es tan
+ * vago como un estado entero o algo falla, devuelve null y el reporte
+ * espera a que alguien marque el punto.
  *
  * La búsqueda abarca todo el país, con preferencia por la zona piloto
  * principal: casi todo lo que llega viene de ahí, y una referencia sin
@@ -32,10 +33,16 @@ export async function geocodeInMexico(
       return null;
     }
     const body = (await res.json()) as {
-      features?: { geometry?: { coordinates?: [number, number] } }[];
+      features?: {
+        geometry?: { coordinates?: [number, number] };
+        properties?: { feature_type?: string };
+      }[];
     };
-    const coords = body.features?.[0]?.geometry?.coordinates;
+    const feature = body.features?.[0];
+    const coords = feature?.geometry?.coordinates;
     if (!coords) return null;
+    // "CDMX" o "Jalisco" a secas: el centro del estado no ubica a nadie.
+    if (["country", "region"].includes(feature.properties?.feature_type ?? "")) return null;
     const [lng, lat] = coords;
     return isInMexico(lat, lng) ? { lat, lng } : null;
   } catch (err) {

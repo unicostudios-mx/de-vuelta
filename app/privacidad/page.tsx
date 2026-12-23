@@ -76,8 +76,8 @@ export default function PrivacidadPage() {
             <li>Avisarle al dueño cuando un vecino ve a su mascota.</li>
             <li>
               Comparar con inteligencia artificial la foto de un avistamiento con la de la mascota,
-              y leer los reportes reenviados por WhatsApp para prellenar un borrador que una persona
-              revisa antes de publicarlo.
+              y leer los reportes reenviados por WhatsApp para llenar el reporte, que puede publicarse
+              automáticamente si trae los datos necesarios.
             </li>
             <li>Conectar a quien quiere adoptar con el refugio que publicó al animal.</li>
             <li>Mantener el servicio seguro y evitar abusos (por ejemplo, límites de envíos).</li>
