@@ -81,6 +81,10 @@ build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Produc
   México; BJ queda como zona piloto. Detalle en `CONTEXT.md` §21.
 - **Sexo y tamaño de mascota (2026-12-21)**: columnas nuevas en `pets`
   (migración 0011), visibles en los reportes de pérdida.
+- **Vencimiento de reportes (migración 0012)**: 60 días los de la app, 30
+  los de la comunidad, renovables con un botón. El job diario es `pg_cron`
+  en Supabase (`expire-old-reports`), no Vercel. Los plazos viven en la
+  0012 y en `lib/report-expiry.ts`: cambiarlos juntos.
 - **Siguiente**: Fase 8 (sostenibilidad). SMTP propio ya listo (2026-11-28).
 
 ## Comandos
@@ -227,5 +231,5 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
   "Ver reporte"; detalle del dueño con pin rojo + verdes y zoom ajustado a
   los pines. OJO: los tiles tardan ~4 s en pintar — una captura inmediata
   muestra el mapa en blanco y parece roto.
-- **Sin implementar**: el estado `expired` de reportes (necesita un job
-  programado).
+- **Sin implementar**: avisar por push al dueño cuando su reporte está por
+  vencer (hoy solo lo ve al abrir el reporte).

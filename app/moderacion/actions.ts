@@ -9,6 +9,7 @@ import { fillDraftWithAI } from "@/lib/whatsapp-intake";
 import { isModerator } from "@/lib/moderator";
 import { isInMexico, OUTSIDE_COVERAGE_ERROR, pilotZoneFor } from "@/lib/geo/coverage";
 import { notifyCommunityReport } from "@/lib/notifications";
+import { COMMUNITY_REPORT_DAYS, expiresInDays } from "@/lib/report-expiry";
 import type { Database } from "@/types/database";
 
 type ReportUpdate = Database["public"]["Tables"]["community_reports"]["Update"];
@@ -133,6 +134,7 @@ export async function saveCommunityReport(
             status: "published",
             published_by: user.id,
             published_at: new Date().toISOString(),
+            expires_at: expiresInDays(COMMUNITY_REPORT_DAYS),
           }
         : {}),
     })
@@ -183,9 +185,17 @@ export async function rejectCommunityReport(id: string) {
 
 /** El animal volvió a casa: sale de /perdidos. */
 export async function resolveCommunityReport(id: string) {
-  await setStatus(id, ["published"], {
+  await setStatus(id, ["published", "expired"], {
     status: "resolved",
     resolved_at: new Date().toISOString(),
+  });
+}
+
+/** Venció pero sigue vigente: vuelve a /perdidos. */
+export async function renewCommunityReport(id: string) {
+  await setStatus(id, ["expired"], {
+    status: "published",
+    expires_at: expiresInDays(COMMUNITY_REPORT_DAYS),
   });
 }
 

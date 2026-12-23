@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isInMexico, OUTSIDE_COVERAGE_ERROR, pilotZoneFor } from "@/lib/geo/coverage";
 import { notifyNewReport } from "@/lib/notifications";
 import { insertPet } from "@/lib/pets";
+import { expiresInDays, LOST_REPORT_DAYS } from "@/lib/report-expiry";
 
 export type ReportActionState = { error: string | null };
 
@@ -194,13 +195,35 @@ export async function rejectMatch(matchId: string): Promise<void> {
   await reviewMatch(matchId, false);
 }
 
+/** La mascota sigue perdida: el reporte vuelve (o sigue) en público. */
+export async function renewReport(reportId: string): Promise<void> {
+  const supabase = await createClient();
+  // El select devuelve las filas afectadas: sin él, un update bloqueado por
+  // RLS responde "ok" con cero filas.
+  const { data, error } = await supabase
+    .from("lost_reports")
+    .update({ status: "active", expires_at: expiresInDays(LOST_REPORT_DAYS) })
+    .eq("id", reportId)
+    .in("status", ["active", "expired"])
+    .select("id");
+
+  if (error || !data || data.length === 0) {
+    throw new Error("No se pudo renovar el reporte.");
+  }
+
+  revalidatePath("/reportes");
+  revalidatePath(`/reportes/${reportId}`);
+  revalidatePath("/perdidos");
+  revalidatePath("/");
+}
+
 export async function resolveReport(reportId: string): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase
     .from("lost_reports")
     .update({ status: "resolved", resolved_at: new Date().toISOString() })
     .eq("id", reportId)
-    .eq("status", "active");
+    .in("status", ["active", "expired"]);
 
   if (error) throw new Error("No se pudo marcar el reporte como resuelto.");
 
