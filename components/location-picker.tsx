@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { LocateFixed, LoaderCircle } from "lucide-react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { publicEnv } from "@/lib/env";
+import type { LngLatLike, Map as MapboxMap } from "mapbox-gl";
+import { LazyMap, type MapboxGL } from "@/components/lazy-map";
 import { Button } from "@/components/ui/button";
 import {
   isInMexico,
@@ -36,10 +35,13 @@ export function LocationPicker({
   /** Texto de ayuda mientras no hay punto marcado. */
   hint?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const placeRef = useRef<((lngLat: mapboxgl.LngLat) => void) | null>(null);
+  const mapRef = useRef<MapboxMap | null>(null);
+  const placeRef = useRef<((lngLat: LngLatLike) => void) | null>(null);
+  // Punto vigente para cuando el mapa termine de cargar: el GPS puede
+  // contestar antes que la descarga de mapbox-gl (o sin ella).
+  const pointRef = useRef<{ coords: Coords; zoom: number } | null>(
+    initial ? { coords: initial, zoom: 15 } : null
+  );
   const [coords, setCoords] = useState<Coords | null>(initial ?? null);
   const [outsideWarning, setOutsideWarning] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -65,9 +67,9 @@ export function LocationPicker({
           );
           return;
         }
-        const lngLat = new mapboxgl.LngLat(lng, lat);
-        placeRef.current?.(lngLat);
-        mapRef.current?.flyTo({ center: lngLat, zoom: 16 });
+        pointRef.current = { coords: { lat, lng }, zoom: 16 };
+        placeRef.current?.([lng, lat]);
+        mapRef.current?.flyTo({ center: [lng, lat], zoom: 16 });
         setOutsideWarning(false);
         setCoords({ lat, lng });
       },
@@ -79,33 +81,33 @@ export function LocationPicker({
     );
   };
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    mapboxgl.accessToken = publicEnv.mapboxToken;
+  // El mapa se monta una sola vez; initial/readOnly no cambian en vivo.
+  const setup = (mapboxgl: MapboxGL, container: HTMLDivElement) => {
+    const start = pointRef.current;
     const map = new mapboxgl.Map({
-      container: containerRef.current,
+      container,
       style: "mapbox://styles/mapbox/streets-v12",
-      center: initial ? [initial.lng, initial.lat] : PRIMARY_ZONE.center,
-      zoom: initial ? 15 : 12.5,
+      center: start ? [start.coords.lng, start.coords.lat] : PRIMARY_ZONE.center,
+      zoom: start?.zoom ?? 12.5,
     });
 
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-    const placeMarker = (lngLat: mapboxgl.LngLat) => {
-      if (!markerRef.current) {
-        markerRef.current = new mapboxgl.Marker({ color: "#DC2626" })
-          .setLngLat(lngLat)
-          .addTo(map);
-      } else {
-        markerRef.current.setLngLat(lngLat);
+    let marker: InstanceType<MapboxGL["Marker"]> | null = null;
+    const placeMarker = (lngLat: LngLatLike) => {
+      if (marker) {
+        marker.setLngLat(lngLat);
+        return;
       }
+      marker = new mapboxgl.Marker({ color: "#DC2626" })
+        .setLngLat(lngLat)
+        .addTo(map);
     };
 
     placeRef.current = placeMarker;
 
-    if (initial) placeMarker(new mapboxgl.LngLat(initial.lng, initial.lat));
+    if (start) placeMarker([start.coords.lng, start.coords.lat]);
 
     const extraMarkers = markers.map((m) =>
       new mapboxgl.Marker({ color: "#0F766E" })
@@ -122,20 +124,18 @@ export function LocationPicker({
         }
         setOutsideWarning(false);
         placeMarker(e.lngLat);
+        pointRef.current = { coords: { lat, lng }, zoom: 15 };
         setCoords({ lat, lng });
       });
     }
 
     return () => {
       extraMarkers.forEach((m) => m.remove());
-      markerRef.current = null;
       mapRef.current = null;
       placeRef.current = null;
       map.remove();
     };
-    // El mapa se monta una sola vez; initial/readOnly no cambian en vivo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   return (
     <div className="space-y-2">
@@ -155,10 +155,10 @@ export function LocationPicker({
           {locating ? "Buscando tu ubicación…" : "Usar mi ubicación actual"}
         </Button>
       )}
-      <div
-        ref={containerRef}
-        className="h-72 w-full rounded-md border border-border"
-        aria-label="Mapa para marcar la ubicación"
+      <LazyMap
+        setup={setup}
+        className="h-72"
+        ariaLabel="Mapa para marcar la ubicación"
       />
       {!readOnly && (
         <>
