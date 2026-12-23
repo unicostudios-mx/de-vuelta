@@ -1,6 +1,8 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { serverEnv } from "@/lib/env";
+import { REMINDER_DAYS } from "@/lib/report-expiry";
 import { SITE_URL } from "@/lib/site";
 
 // Envíos push vía OneSignal. Todo aquí es fire-and-forget: una falla de
@@ -13,6 +15,8 @@ type PushPayload = {
   headings: string;
   contents: string;
   url: string;
+  /** Dos envíos con la misma llave (UUID) cuentan como uno en OneSignal. */
+  idempotencyKey?: string;
   target:
     | { included_segments: string[] }
     | { include_aliases: { external_id: string[] }; target_channel: "push" };
@@ -31,6 +35,7 @@ async function sendPush(payload: PushPayload): Promise<void> {
         headings: { en: payload.headings, es: payload.headings },
         contents: { en: payload.contents, es: payload.contents },
         url: payload.url,
+        ...(payload.idempotencyKey && { idempotency_key: payload.idempotencyKey }),
         ...payload.target,
       }),
     });
@@ -88,6 +93,32 @@ export async function notifySightingToOwner(args: {
     headings: `👀 Alguien vio a ${args.petName}`,
     contents: "Un vecino reportó un avistamiento. Ve la ubicación exacta ahora.",
     url: `${SITE_URL}/reportes/${args.reportId}`,
+    target: {
+      include_aliases: { external_id: [args.ownerId] },
+      target_channel: "push",
+    },
+  });
+}
+
+/** UUID estable a partir de un texto (OneSignal solo acepta v3 o v4). */
+function stableUuid(text: string): string {
+  const h = createHash("sha256").update(text).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Al dueño, unos días antes de que su reporte salga del mapa. */
+export async function notifyReportExpiring(args: {
+  ownerId: string;
+  reportId: string;
+  expiresAt: string;
+  petName: string;
+}): Promise<void> {
+  await sendPush({
+    headings: `¿Sigues buscando a ${args.petName}?`,
+    contents: `En ${REMINDER_DAYS} días su reporte deja de verse en el mapa. Renuévalo con un toque o avisa si ya volvió.`,
+    url: `${SITE_URL}/reportes/${args.reportId}`,
+    // Incluye el vencimiento: si lo renueva, el siguiente aviso sí sale.
+    idempotencyKey: stableUuid(`expiring:${args.reportId}:${args.expiresAt}`),
     target: {
       include_aliases: { external_id: [args.ownerId] },
       target_channel: "push",
