@@ -60,6 +60,12 @@ export default async function RootLayout({
 
   return (
     <html lang="es-MX" className={`${fontSans.variable} ${fontDisplay.variable}`}>
+      <head>
+        {/* Prueba ante Meta de que el dominio es nuestro (verificación del
+            negocio para WhatsApp). Va aquí y no en `metadata` porque Next
+            puede mandar esa parte después del <head>. */}
+        <meta name="facebook-domain-verification" content="vlf0jn05cps2qt6e8f1j60hpge0lxo" />
+      </head>
       <body>
         <header className="sticky top-0 z-30 print:hidden border-b border-border bg-background/95 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-6 px-4 md:px-6">
