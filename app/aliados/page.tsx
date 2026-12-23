@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NearFilter } from "@/components/near-filter";
 import { PlacesMap, type PlacePin } from "@/components/places-map";
+import { initialMapView } from "@/lib/geo/map-view";
 import { parseNear, nearRpcArgs, type NearParams } from "@/lib/geo/near";
 import { PARTNER_TYPE_LABELS, formatDistance } from "@/lib/labels";
 
@@ -94,6 +95,10 @@ export default async function AliadosPage({
               // El mapa se monta una vez; la key lo rehace al cambiar el filtro.
               key={JSON.stringify([params.lat, params.lng, params.km, tipo])}
               pins={pins}
+              view={initialMapView(
+                pins,
+                filter.active ? { lat: filter.lat, lng: filter.lng } : undefined
+              )}
               origin={filter.active ? { lat: filter.lat, lng: filter.lng } : undefined}
               ariaLabel="Mapa de aliados"
             />

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ReportsMap, type ReportPin } from "@/components/reports-map";
 import { LostCard, type LostCardProps } from "@/components/lost-card";
 import { formatRelative, SPECIES_LABELS, sexLabel, sizeLabel } from "@/lib/labels";
+import { initialMapView } from "@/lib/geo/map-view";
 import { formatPlace, placeForPoint } from "@/lib/geo/reverse-geocode";
 
 function describe(...parts: (string | null | undefined)[]): string {
@@ -122,7 +123,7 @@ export async function LostFeed() {
   return (
     <>
       <div className="mb-8">
-        <ReportsMap pins={pins} />
+        <ReportsMap pins={pins} view={initialMapView(pins)} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

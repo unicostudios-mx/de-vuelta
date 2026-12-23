@@ -10,6 +10,9 @@ const withSerwist = withSerwistInit({
   // (que importa a /sw.js), porque OneSignal exige ese nombre en el root y
   // dos workers no pueden compartir el scope "/". Ver components/sw-register.tsx.
   register: false,
+  // Todo lo precacheado se descarga en la primera visita, use o no la
+  // página. mapbox-gl (1.8 MB) se queda fuera: se cachea al abrir un mapa.
+  maximumFileSizeToCacheInBytes: 1_000_000,
 });
 
 // El host de Storage sale de la misma variable que usa el cliente, para que
