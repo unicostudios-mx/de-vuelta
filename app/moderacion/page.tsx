@@ -34,8 +34,8 @@ export default async function ModeracionPage() {
     <main className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">Moderación</h1>
       <p className="mb-4 text-sm text-muted-foreground">
-        Lo que reenvías por WhatsApp se publica solo cuando está completo. Aquí corriges o quitas
-        lo publicado, y completas lo que quedó pendiente o subiste desde una captura.
+        Lo que subes aquí o reenvías por WhatsApp se publica solo cuando está completo. Aquí
+        también corriges o quitas lo publicado y completas lo que quedó pendiente.
       </p>
       <Button asChild className="mb-6">
         <Link href="/moderacion/nuevo">
