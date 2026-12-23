@@ -219,7 +219,7 @@ por colonia, perfil público de usuario y toda la 7c. Superficies:
 - 2026-08-09: `LocationPicker` (`components/location-picker.tsx`) reutilizable para Fase 4: mapa Mapbox con capa del polígono BJ, pin validado client-side + re-validación server-side en la action (el invariante real vive en el servidor)
 - 2026-08-09: Gotcha zod: nunca `.max(new Date())` en schemas a nivel de módulo — se congela al cargar el server; usar `.refine((d) => d.getTime() <= Date.now() + 60_000)` (encontrado en pruebas, ya corregido)
 - 2026-08-09: `datetime-local` se convierte a ISO/UTC en el cliente (hidden input) — el navegador conoce la zona del usuario, el servidor de Vercel corre en UTC
-- 2026-08-09: Deuda menor: rutas con mapa pesan ~620-650 kB First Load por `mapbox-gl`; candidato a `next/dynamic` cuando duela
+- 2026-08-09: Deuda menor: rutas con mapa pesan ~620-650 kB First Load por `mapbox-gl`; candidato a `next/dynamic` cuando duela — RESUELTO 2026-12-23: `components/lazy-map.tsx` carga `mapbox-gl` en diferido; la portada bajó de 717 a 201 kB
 - 2026-08-12: Fase 4 — avistamientos requieren cuenta (control de spam; Fases 5/7 necesitan identidad); flujo de callejeros (`needs_help` sin reporte) diferido a Fase 7
 - 2026-08-12: Privacidad geo pública = snap determinístico a cuadrícula de 0.003° (~300 m) en la view `active_reports_public` — snap y no jitter porque el jitter se puede promediar entre lecturas para recuperar el punto real
 - 2026-08-12: `active_reports_public` (migración 0005) es LA única superficie pública de datos: view con permisos de owner que atraviesa el RLS deny-all exponiendo solo columnas seguras de reportes activos; grant a `anon`+`authenticated`

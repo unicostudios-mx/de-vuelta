@@ -1,10 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { publicEnv } from "@/lib/env";
-import { initialMapView, mapViewOptions } from "@/lib/geo/map-view";
+import { LazyMap, type MapboxGL } from "@/components/lazy-map";
+import { mapViewOptions, type MapView } from "@/lib/geo/map-view-options";
 
 export type PlacePin = {
   id: string;
@@ -24,23 +21,22 @@ export type PlacePin = {
  */
 export function PlacesMap({
   pins,
+  view,
   origin,
   ariaLabel,
 }: {
   pins: PlacePin[];
+  /** Encuadre inicial, de initialMapView() en el servidor. */
+  view: MapView;
   origin?: { lat: number; lng: number };
   ariaLabel: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    mapboxgl.accessToken = publicEnv.mapboxToken;
+  // Los pins vienen de un Server Component; no cambian en vivo.
+  const setup = (mapboxgl: MapboxGL, container: HTMLDivElement) => {
     const map = new mapboxgl.Map({
-      container: containerRef.current,
+      container,
       style: "mapbox://styles/mapbox/streets-v12",
-      ...mapViewOptions(initialMapView(pins, origin)),
+      ...mapViewOptions(view),
     });
 
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
@@ -72,16 +68,10 @@ export function PlacesMap({
       markers.forEach((m) => m.remove());
       map.remove();
     };
-    // Los pins vienen de un Server Component; no cambian en vivo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   return (
-    <div
-      ref={containerRef}
-      className="h-80 w-full rounded-md border border-border"
-      aria-label={ariaLabel}
-    />
+    <LazyMap setup={setup} className="h-80" ariaLabel={ariaLabel} />
   );
 }
 

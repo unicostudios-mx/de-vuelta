@@ -166,6 +166,13 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   la home agrega los botones de emergencia arriba. Por eso la pestaña
   Inicio cubre `/perdidos` y la segunda pestaña es Reportar. Un cambio al
   listado de perdidos se hace en `lost-feed.tsx`, no en cada página.
+- **Mapas en diferido**: todo mapa usa `components/lazy-map.tsx`, que baja
+  `mapbox-gl` (~490 kB) aparte y solo cuando el mapa está por entrar en
+  pantalla. Nunca importar `mapbox-gl` ni `lib/mapbox.ts` directo en un
+  componente (solo `import type`): regresa el peso a la primera carga.
+  Tampoco `lib/geo/map-view.ts` desde el cliente (arrastra los polígonos):
+  el encuadre se calcula en el servidor y se pasa como `view`. El service
+  worker no precachea archivos de más de 1 MB por la misma razón.
 - **Difusión de reportes**: `components/share-report.tsx` (Web Share o
   WhatsApp + copiar link) en `/perdidos/[id]` y `/reportes/[id]`; imagen
   OG por reporte en `app/perdidos/[id]/opengraph-image.tsx` (Satori solo
@@ -224,7 +231,5 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
   "Ver reporte"; detalle del dueño con pin rojo + verdes y zoom ajustado a
   los pines. OJO: los tiles tardan ~4 s en pintar — una captura inmediata
   muestra el mapa en blanco y parece roto.
-- **Deuda menor**: las rutas con mapa pesan ~620-650 kB First Load por
-  `mapbox-gl`; candidato a `next/dynamic` si llega a molestar.
 - **Sin implementar**: avisar por push al dueño cuando su reporte está por
   vencer (hoy solo lo ve al abrir el reporte).
