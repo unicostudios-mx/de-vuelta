@@ -432,3 +432,8 @@ para todo México.
   días antes); el moderador, en `/moderacion` → "Vencidos".
 - Se usa `pg_cron` y no Vercel Cron porque es puro SQL: sin endpoint
   público ni secreto nuevo.
+- Aviso previo (2026-12-22): 3 días antes, a las 11:00 de CDMX, el dueño
+  recibe un push con link a su reporte. Corre en Vercel Cron porque la
+  llave de OneSignal vive ahí. No se repite: ventana de un día calendario
+  más `idempotency_key` de OneSignal. Solo llega a quien activó las
+  notificaciones.

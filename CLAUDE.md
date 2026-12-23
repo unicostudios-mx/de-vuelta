@@ -84,7 +84,9 @@ build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Produc
 - **Vencimiento de reportes (migración 0012)**: 60 días los de la app, 30
   los de la comunidad, renovables con un botón. El job diario es `pg_cron`
   en Supabase (`expire-old-reports`), no Vercel. Los plazos viven en la
-  0012 y en `lib/report-expiry.ts`: cambiarlos juntos.
+  0012 y en `lib/report-expiry.ts`: cambiarlos juntos. Tres días antes, el
+  dueño recibe un push: cron de Vercel (`vercel.json`) →
+  `app/api/cron/expiry-reminders`, sin secreto porque es idempotente.
 - **Siguiente**: Fase 8 (sostenibilidad). SMTP propio ya listo (2026-11-28).
 
 ## Comandos
@@ -231,5 +233,3 @@ OJO: las marcadas **Sensitive** en Vercel (`SUPABASE_SERVICE_ROLE_KEY`,
   "Ver reporte"; detalle del dueño con pin rojo + verdes y zoom ajustado a
   los pines. OJO: los tiles tardan ~4 s en pintar — una captura inmediata
   muestra el mapa en blanco y parece roto.
-- **Sin implementar**: avisar por push al dueño cuando su reporte está por
-  vencer (hoy solo lo ve al abrir el reporte).
