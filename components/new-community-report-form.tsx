@@ -38,11 +38,11 @@ export function NewCommunityReportForm({
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Leyendo la publicación…" : "Crear borrador"}
+        {pending ? "Leyendo la publicación…" : "Publicar reporte"}
       </Button>
       <p className="text-xs text-muted-foreground">
-        La IA llena los datos y propone el punto en el mapa. Nada se publica hasta que lo
-        revises.
+        La IA llena los datos y lo publica si trae teléfono, ubicación y señas. Si falta algo,
+        te muestra qué completar antes de publicarlo.
       </p>
     </form>
   );

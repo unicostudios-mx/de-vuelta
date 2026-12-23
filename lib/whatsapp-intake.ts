@@ -135,12 +135,12 @@ export async function processWhatsAppMessage(msg: WaMessage): Promise<void> {
     await new Promise((r) => setTimeout(r, DEBOUNCE_MS));
     if (!(await isLatestMessage(admin, reportId, msg.id))) return;
 
-    let result = await fillDraftWithAI(admin, reportId, { publishAs: moderator.user_id });
+    let result = await fillDraftWithAI(admin, reportId, moderator.user_id);
     // Algo cambió mientras la IA leía. Si fue un mensaje nuevo, ese vuelve
     // a leer todo; si fue una foto rezagada de este lote, nos toca a nosotros.
     if (result === "stale") {
       if (!(await isLatestMessage(admin, reportId, msg.id))) return;
-      result = await fillDraftWithAI(admin, reportId, { publishAs: moderator.user_id });
+      result = await fillDraftWithAI(admin, reportId, moderator.user_id);
     }
     await reply(reportId, msg.from, result);
   } catch (err) {
@@ -287,9 +287,19 @@ async function reply(reportId: string, sender: string, result: FillResult) {
   }
   await sendText(
     sender,
-    `NO se publicó (${resumen}). ${outcome.problems.join(" ")}\n\nTambién puedes completarlo aquí: ${reviewUrl}`
+    [
+      `NO se publicó (${resumen}). ${outcome.problems.join(" ")}`,
+      outcome.problems.includes(NO_PHONE) ? "Mándame solo el número (10 dígitos)." : null,
+      outcome.problems.includes(NO_PIN) ? "Mándame la ubicación (clip → Ubicación)." : null,
+      `También puedes completarlo aquí: ${reviewUrl}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n")
   );
 }
+
+const NO_PHONE = "Falta un teléfono de contacto.";
+const NO_PIN = "No se pudo ubicar en el mapa.";
 
 type Outcome = {
   published: boolean;
@@ -310,14 +320,14 @@ type FillResult =
 
 /**
  * Llena un borrador con lo que la IA lee de su texto y sus fotos, y le
- * pone un primer pin. Con `publishAs` (WhatsApp) además lo publica si está
- * completo; el alta manual en /moderacion/nuevo no lo pasa y siempre deja
- * borrador. Nunca lanza.
+ * pone un primer pin. Si está completo lo publica a nombre de `publishAs`;
+ * si no, queda en borrador con los motivos en ai_notes. Lo usan WhatsApp y
+ * el alta manual en /moderacion/nuevo. Nunca lanza.
  */
 export async function fillDraftWithAI(
   admin: Admin,
   reportId: string,
-  { publishAs }: { publishAs?: string } = {}
+  publishAs: string
 ): Promise<FillResult> {
   const { data: draft } = await admin
     .from("community_reports")
@@ -349,19 +359,15 @@ export async function fillDraftWithAI(
   const problems = publishProblems(extraction, coords, seenAt);
   // published_by con valor en un borrador = alguien lo despublicó a mano:
   // un mensaje suelto no debe volver a subirlo.
-  const candidate = Boolean(publishAs) && problems.length === 0 && !draft.published_by;
+  const candidate = problems.length === 0 && !draft.published_by;
   const duplicateOf = candidate ? await findDuplicate(admin, reportId, extraction) : null;
   const publish = candidate && !duplicateOf;
-  if (publishAs && draft.published_by) problems.push("Ya lo habías despublicado.");
+  if (draft.published_by) problems.push("Ya lo habías despublicado.");
 
   const notes = [
-    extraction.is_pet_report
-      ? null
-      : "La IA cree que esto NO es un reporte de mascota perdida o encontrada.",
-    extraction.publish_blocker,
+    ...problems,
     extraction.notes_for_moderator,
     located?.note ?? null,
-    coords ? null : "No se pudo ubicar en el mapa: marca el punto a mano.",
     duplicateOf ? `Parece duplicado de ${publicUrl(duplicateOf)}` : null,
   ].filter(Boolean);
 
@@ -438,10 +444,10 @@ function publishProblems(
   if (e.publish_blocker) problems.push(e.publish_blocker);
   const digits = phoneDigits(e.contact_phone);
   if (digits.length < 10 || digits.length > 13) {
-    problems.push("Falta un teléfono de contacto: mándame solo el número (10 dígitos).");
+    problems.push(NO_PHONE);
   }
   if (!coords || !isInMexico(coords.lat, coords.lng)) {
-    problems.push("No pude ubicarlo en el mapa: mándame la ubicación (clip → Ubicación).");
+    problems.push(NO_PIN);
   }
   if (!e.color && !e.description) problems.push("Faltan el color o las señas.");
   // Dice una fecha pero es futura o de hace más de 90 días: suele ser una

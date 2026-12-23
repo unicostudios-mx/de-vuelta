@@ -1,5 +1,10 @@
 # Reportes reenviados por WhatsApp — puesta en marcha
 
+> **Fuera de servicio desde 2026-12-12**: Meta restringió la app (Platform
+> Term 7.e.i.2) y los mensajes no llegan al webhook. No es un problema del
+> código. Mientras tanto, los reportes se suben en `/moderacion/nuevo`, que
+> publica solo con las mismas reglas.
+
 Cómo funciona: un moderador ve un reporte en un grupo (p. ej. "Mascotas
 S.O.S. BJ") y lo **reenvía** al número de WhatsApp de De Vuelta. La IA
 saca especie, señas, colonia, fecha y contacto, y **lo publica sola** si

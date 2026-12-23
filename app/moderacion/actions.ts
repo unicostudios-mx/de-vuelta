@@ -210,8 +210,8 @@ const MAX_PHOTOS = 6;
 /**
  * Alta manual de un reporte de la comunidad: el moderador sube la captura
  * o el cartel (de un grupo de WhatsApp, de Facebook, de la calle) y, si
- * quiere, pega el texto. Se crea un BORRADOR, la IA lo llena igual que
- * con el bot de WhatsApp y el moderador lo revisa antes de publicar.
+ * quiere, pega el texto. Pasa por el mismo camino que WhatsApp: la IA lo
+ * llena y se publica solo si está completo; si no, queda en borrador.
  */
 export async function createCommunityReport(
   prevState: CommunityReportActionState,
@@ -263,8 +263,9 @@ export async function createCommunityReport(
   }
 
   // La IA tarda ~10-20 s; el moderador espera en el botón.
-  await fillDraftWithAI(admin, created.id);
+  const result = await fillDraftWithAI(admin, created.id, ctx.user.id);
+  const published = typeof result === "object" && result.outcome.published;
 
   revalidatePath("/moderacion");
-  redirect(`/moderacion/${created.id}`);
+  redirect(published ? `/perdidos/comunidad/${created.id}` : `/moderacion/${created.id}`);
 }
