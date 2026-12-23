@@ -90,7 +90,7 @@ export default async function ReporteComunidadPage({
       </div>
       <p className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
         <MessageCircle className="size-3.5" aria-hidden="true" />
-        Compartido en un grupo vecinal de WhatsApp y verificado por De Vuelta.
+        Compartido en un grupo vecinal de WhatsApp y publicado por De Vuelta.
       </p>
 
       {r.photo_urls?.[0] && (

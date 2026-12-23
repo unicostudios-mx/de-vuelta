@@ -69,7 +69,7 @@ export default async function CuentaPage() {
           {
             href: "/moderacion",
             label: "Moderación",
-            help: "Reportes reenviados por WhatsApp, listos para revisar y publicar.",
+            help: "Reportes de WhatsApp: corrige los publicados o completa los que esperan datos.",
             Icon: MessageSquareText,
           },
         ]
