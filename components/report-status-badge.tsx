@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   active: { label: "Perdido", className: "bg-destructive text-white" },
   resolved: { label: "Resuelto", className: "bg-success text-white" },
-  expired: { label: "Expirado", className: "bg-muted text-muted-foreground" },
+  expired: { label: "Vencido", className: "bg-muted text-muted-foreground" },
 };
 
 export function ReportStatusBadge({ status }: { status: string }) {

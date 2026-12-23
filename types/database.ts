@@ -242,6 +242,7 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           description: string | null
+          expires_at: string
           forwarded_by: string | null
           id: string
           kind: string
@@ -272,6 +273,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          expires_at?: string
           forwarded_by?: string | null
           id?: string
           kind?: string
@@ -302,6 +304,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          expires_at?: string
           forwarded_by?: string | null
           id?: string
           kind?: string
@@ -328,6 +331,7 @@ export type Database = {
       lost_reports: {
         Row: {
           created_at: string
+          expires_at: string
           id: string
           last_seen_at: string
           last_seen_lat: number
@@ -343,6 +347,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          expires_at?: string
           id?: string
           last_seen_at: string
           last_seen_lat: number
@@ -358,6 +363,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          expires_at?: string
           id?: string
           last_seen_at?: string
           last_seen_lat?: number

@@ -22,12 +22,13 @@ export default async function ModeracionPage() {
   const { data: reports } = await supabase
     .from("community_reports")
     .select("id, status, kind, species, pet_name, colonia, photo_urls, ai_notes, created_at")
-    .in("status", ["draft", "published"])
+    .in("status", ["draft", "published", "expired"])
     .order("created_at", { ascending: false })
     .limit(100);
 
   const drafts = (reports ?? []).filter((r) => r.status === "draft");
   const published = (reports ?? []).filter((r) => r.status === "published");
+  const expired = (reports ?? []).filter((r) => r.status === "expired");
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-10">
@@ -54,6 +55,14 @@ export default async function ModeracionPage() {
           <Row key={r.id} r={r} />
         ))}
       </Section>
+
+      {expired.length > 0 && (
+        <Section title={`Vencidos (${expired.length})`} empty="">
+          {expired.map((r) => (
+            <Row key={r.id} r={r} />
+          ))}
+        </Section>
+      )}
     </main>
   );
 }

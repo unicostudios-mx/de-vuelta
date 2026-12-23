@@ -418,3 +418,17 @@ para todo México.
 - Para sumar una zona piloto: su polígono en `data/`, entrada en
   `prepare-geo.mjs` y en `PILOT_ZONES`.
 
+
+## 22. Vencimiento automático de reportes (2026-12-22)
+
+- `supabase/migrations/0012_expire_old_reports.sql` — columna `expires_at`
+  en `lost_reports` (60 días) y `community_reports` (30 días, porque quien
+  publicó en el grupo no puede cerrarlo), estado `expired` en
+  `community_reports`, función `expire_old_reports()` y job diario de
+  `pg_cron` a las 4:00 de CDMX.
+- `lib/report-expiry.ts` — los mismos plazos para publicar y renovar.
+- Vencer no borra: el reporte sale de las views públicas. El dueño lo
+  renueva o lo marca resuelto en `/reportes/[id]` (se le ofrece desde 7
+  días antes); el moderador, en `/moderacion` → "Vencidos".
+- Se usa `pg_cron` y no Vercel Cron porque es puro SQL: sin endpoint
+  público ni secreto nuevo.

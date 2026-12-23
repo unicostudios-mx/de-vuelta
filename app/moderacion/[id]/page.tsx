@@ -8,9 +8,11 @@ import { ConfirmActionButton } from "@/components/confirm-action-button";
 import {
   saveCommunityReport,
   rejectCommunityReport,
+  renewCommunityReport,
   resolveCommunityReport,
   unpublishCommunityReport,
 } from "@/app/moderacion/actions";
+import { COMMUNITY_REPORT_DAYS } from "@/lib/report-expiry";
 
 export const metadata = { title: "Revisar reporte — De Vuelta" };
 
@@ -19,6 +21,7 @@ const STATUS: Record<string, string> = {
   published: "Publicado",
   rejected: "Descartado",
   resolved: "Reunido con su familia",
+  expired: "Vencido",
 };
 
 export default async function RevisarReportePage({
@@ -96,6 +99,21 @@ export default async function RevisarReportePage({
           >
             Descartar
           </ConfirmActionButton>
+        )}
+        {report.status === "expired" && (
+          <>
+            <ConfirmActionButton action={renewCommunityReport.bind(null, id)} size="default">
+              Renovar {COMMUNITY_REPORT_DAYS} días
+            </ConfirmActionButton>
+            <ConfirmActionButton
+              action={resolveCommunityReport.bind(null, id)}
+              confirmText="¿Ya volvió con su familia?"
+              variant="outline"
+              size="default"
+            >
+              Ya volvió a casa
+            </ConfirmActionButton>
+          </>
         )}
         {report.status === "published" && (
           <>

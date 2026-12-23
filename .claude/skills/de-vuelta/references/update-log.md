@@ -542,3 +542,11 @@ Gotchas:
 - Registro real probado por Nico: correo recibido y confirmación OK.
 - OneSignal: Site URL a `de-vuelta.mx` y texto del slide prompt en
   español, ambos en el dashboard (el SDK ignora el texto del `init`).
+
+## 2026-12-22 — Los reportes viejos vencen solos
+
+- Migración 0012 + `lib/report-expiry.ts` (detalle en `CONTEXT.md` §22).
+  El código escribe `expires_at`: la 0012 va ANTES del deploy.
+- Para probar `pg_cron` en un Postgres local: `shared_preload_libraries =
+  'pg_cron'`, `cron.database_name` y `cron.use_background_workers = on`
+  (sin lo último falla con "connection failed").

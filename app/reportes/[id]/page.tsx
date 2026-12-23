@@ -6,13 +6,25 @@ import { ReportStatusBadge } from "@/components/report-status-badge";
 import { ResolveReportButton } from "@/components/resolve-report-button";
 import { MatchBadge } from "@/components/match-badge";
 import { MatchReview } from "@/components/match-review";
-import { resolveReport, confirmMatch, rejectMatch } from "@/app/reportes/actions";
+import {
+  resolveReport,
+  renewReport,
+  confirmMatch,
+  rejectMatch,
+} from "@/app/reportes/actions";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
+import { isExpiringSoon, LOST_REPORT_DAYS } from "@/lib/report-expiry";
 import { ShareReport } from "@/components/share-report";
 import { SITE_URL } from "@/lib/site";
 
 const dateFmt = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
   timeStyle: "short",
+  timeZone: "America/Mexico_City",
+});
+
+const dayFmt = new Intl.DateTimeFormat("es-MX", {
+  dateStyle: "long",
   timeZone: "America/Mexico_City",
 });
 
@@ -57,6 +69,10 @@ export default async function ReporteDetallePage({
     return new Date(b.spotted_at).getTime() - new Date(a.spotted_at).getTime();
   });
 
+  const expired = report.status === "expired";
+  const offerRenewal =
+    expired || (report.status === "active" && isExpiringSoon(report.expires_at));
+
   return (
     <main className="mx-auto max-w-lg px-4 py-8 md:px-6 md:py-10">
       <div className="mb-6 flex items-center justify-between">
@@ -65,6 +81,26 @@ export default async function ReporteDetallePage({
         </h1>
         <ReportStatusBadge status={report.status} />
       </div>
+
+      {offerRenewal && (
+        <section className="mb-6 rounded-xl border border-primary/30 bg-accent p-4">
+          <h2 className="text-lg font-semibold text-foreground">
+            {expired ? "Este reporte venció" : "Este reporte está por vencer"}
+          </h2>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            {expired
+              ? "Ya no aparece en el mapa ni recibe avisos de vecinos. Si tu mascota sigue perdida, renuévalo y vuelve a publicarse igual que estaba."
+              : `Dejará de aparecer en el mapa después del ${dayFmt.format(new Date(report.expires_at))}. Si tu mascota sigue perdida, renuévalo.`}
+          </p>
+          <ConfirmActionButton
+            action={renewReport.bind(null, report.id)}
+            size="default"
+            className="w-full"
+          >
+            Sigue perdida: renovar {LOST_REPORT_DAYS} días
+          </ConfirmActionButton>
+        </section>
+      )}
 
       {report.status === "active" && (
         <section
@@ -135,6 +171,15 @@ export default async function ReporteDetallePage({
           <div>
             <dt className="font-medium text-foreground">Recompensa</dt>
             <dd className="text-muted-foreground">{mxn.format(report.reward_amount)}</dd>
+          </div>
+        )}
+        {report.status === "active" && !offerRenewal && (
+          <div>
+            <dt className="font-medium text-foreground">Visible hasta</dt>
+            <dd className="text-muted-foreground">
+              {dayFmt.format(new Date(report.expires_at))}. Podrás renovarlo si
+              sigue perdida.
+            </dd>
           </div>
         )}
         {report.resolved_at && (
@@ -232,7 +277,7 @@ export default async function ReporteDetallePage({
         )}
       </section>
 
-      {report.status === "active" && (
+      {(report.status === "active" || expired) && (
         <ResolveReportButton action={resolveReport.bind(null, report.id)} />
       )}
     </main>
