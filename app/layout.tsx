@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/bottom-nav";
-import { SITE_URL } from "@/lib/site";
+import { LEGAL_NAME, SITE_URL } from "@/lib/site";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import { Logo } from "@/components/logo";
 import { PushInit } from "@/components/push-init";
@@ -116,6 +116,17 @@ export default async function RootLayout({
             (56 px + el área segura del iPhone) para que no tape contenido. */}
         <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
           {children}
+          <footer className="mt-8 border-t border-border print:hidden">
+            <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between md:px-6">
+              <p>{`De Vuelta es un servicio operado por ${LEGAL_NAME}.`}</p>
+              <Link
+                href="/privacidad"
+                className="inline-flex min-h-11 items-center underline hover:text-primary md:min-h-0"
+              >
+                Aviso de privacidad
+              </Link>
+            </div>
+          </footer>
         </div>
         <BottomNav signedIn={!!user} />
         <SwRegister />

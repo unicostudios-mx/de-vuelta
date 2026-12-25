@@ -8,3 +8,10 @@ export const SITE_URL = "https://de-vuelta.mx";
 // recibe solicitudes ARCO: tiene que ser un buzón que alguien lea.
 export const PRIVACY_OWNER = "Unico Studios";
 export const PRIVACY_EMAIL = "de.vuelta.us@gmail.com";
+
+/**
+ * Titular legal de De Vuelta, tal como aparece en su constancia del SAT (sin
+ * acentos). Meta exige verlo en el sitio para verificar el negocio: no
+ * quitarlo ni reescribirlo sin revisar esa verificación.
+ */
+export const LEGAL_NAME = "Jose Alberto Nicolas Urbina Cabarga";
