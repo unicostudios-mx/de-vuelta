@@ -78,7 +78,10 @@ build/lint/preview y no hay conflictos (preferencia de Nico, 2026-11-28). Produc
   → público en `/perdidos` y `/perdidos/comunidad/[id]`. `/moderacion` es
   para corregir, quitar o completar. Moderadores = filas en `moderators`
   (`whatsapp_phone` es la lista de remitentes autorizados; alta a mano).
-  Puesta en marcha de Meta: `docs/whatsapp-setup.md`.
+  Puesta en marcha de Meta: `docs/whatsapp-setup.md`. **Fuera de servicio
+  desde 2026-12-12**: Meta restringió la app y los mensajes no llegan al
+  webhook (no es el código). Mientras tanto, los reportes se suben en
+  `/moderacion/nuevo`, que publica sola con las mismas reglas.
 - **Cobertura nacional (2026-12-21)**: la app acepta ubicaciones de todo
   México; BJ queda como zona piloto. Detalle en `CONTEXT.md` §21.
 - **Sexo y tamaño de mascota (2026-12-21)**: columnas nuevas en `pets`
@@ -183,6 +186,10 @@ supabase gen types typescript --linked > types/database.ts  # regenera tipos DB
   decodifica JPEG/PNG: otras fotos salen sin imagen, a propósito); cartel
   imprimible con QR en `/perdidos/[id]/cartel`. Todo usa la view pública y
   apunta a `SITE_URL` (`lib/site.ts`), nunca al dominio de una preview.
+- **Verificación de Meta**: el footer de `app/layout.tsx` muestra
+  `LEGAL_NAME` (`lib/site.ts`) y el `<head>` lleva la meta
+  `facebook-domain-verification`. Meta los exige para verificar el negocio
+  (WhatsApp): no quitarlos ni cambiarlos sin revisar esa verificación.
 - **Aviso de privacidad**: `/privacidad` (`app/privacidad/page.tsx`),
   enlazado desde el registro y `/cuenta`. Meta lo exige para poner la app
   de WhatsApp en modo Live: si cambia qué datos se recogen, actualizarlo.
